@@ -39,10 +39,13 @@ export interface MetronIssueResource {
 
 /** Builds the server-side Metron Authorization header from environment variables. */
 export function getMetronAuthHeader(env: NodeJS.ProcessEnv = process.env): string | null {
-  const token = env.METRON_API_TOKEN?.trim();
-  if (token) {
-    const scheme = env.METRON_AUTH_SCHEME?.trim() || 'Token';
-    return `${scheme} ${token}`;
+  const rawToken = env.METRON_API_TOKEN?.trim().replace(/^["']|["']$/g, '');
+  if (rawToken) {
+    if (/^(bearer|token)\s+/i.test(rawToken)) {
+      return rawToken;
+    }
+    const scheme = env.METRON_AUTH_SCHEME?.trim() || 'Bearer';
+    return `${scheme} ${rawToken}`;
   }
 
   const user = env.METRON_USERNAME?.trim();

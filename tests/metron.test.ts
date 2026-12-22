@@ -7,12 +7,13 @@ import {
 } from '../api/_lib/adapters/metron';
 
 describe('Metron adapter', () => {
-  it('builds Token or Basic Authorization header from env', () => {
+  it('builds Bearer or Basic Authorization header from env', () => {
     expect(getMetronAuthHeader({})).toBeNull();
-    expect(getMetronAuthHeader({ METRON_API_TOKEN: 'abc123' })).toBe('Token abc123');
+    expect(getMetronAuthHeader({ METRON_API_TOKEN: 'abc123' })).toBe('Bearer abc123');
+    expect(getMetronAuthHeader({ METRON_API_TOKEN: '"Bearer abc123"' })).toBe('Bearer abc123');
     expect(
-      getMetronAuthHeader({ METRON_API_TOKEN: 'abc123', METRON_AUTH_SCHEME: 'Bearer' }),
-    ).toBe('Bearer abc123');
+      getMetronAuthHeader({ METRON_API_TOKEN: 'abc123', METRON_AUTH_SCHEME: 'Token' }),
+    ).toBe('Token abc123');
     expect(getMetronAuthHeader({ METRON_USERNAME: 'u', METRON_PASSWORD: 'p' })).toBe(
       `Basic ${Buffer.from('u:p').toString('base64')}`,
     );
