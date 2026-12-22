@@ -245,7 +245,20 @@ export function SearchPage() {
                     className="h-full w-full object-cover group-hover:scale-[1.02] transition-transform"
                   />
                 ) : (
-                  <BookOpen className="h-8 w-8 text-slate-700" aria-hidden="true" />
+                  <div className="flex h-full w-full flex-col justify-between bg-gradient-to-br from-slate-800/80 via-slate-900 to-slate-950 p-3 text-left">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-indigo-300/80 line-clamp-1">
+                      {item.publisher ?? item.mediaType}
+                    </span>
+                    <div className="space-y-1">
+                      <BookOpen className="h-5 w-5 text-slate-600" aria-hidden="true" />
+                      <p className="line-clamp-3 text-xs font-medium text-slate-300 leading-snug">
+                        {item.title}
+                      </p>
+                    </div>
+                    <span className="text-[10px] text-slate-500">
+                      {item.startYear ?? 'Comic'}
+                    </span>
+                  </div>
                 )}
               </div>
               <div className="flex flex-1 flex-col justify-between gap-2 p-2.5">
@@ -261,7 +274,9 @@ export function SearchPage() {
                   <span className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-300">
                     {item.mediaType}
                   </span>
-                  <span className="rounded bg-slate-800/80 px-1.5 py-0.5">{item.status}</span>
+                  {item.status !== 'unknown' && (
+                    <span className="rounded bg-slate-800/80 px-1.5 py-0.5">{item.status}</span>
+                  )}
                   {item.startYear && <span>{item.startYear}</span>}
                   <span className="ml-auto text-[10px] text-slate-500">
                     {item.source === 'metron' ? 'Metron' : 'MangaDex'}

@@ -93,26 +93,35 @@ export async function getCachedSeries(
   }
 }
 
-export async function getCachedCovers(canonicalIds: string[]): Promise<Map<string, string>> {
-  const covers = new Map<string, string>();
+export interface CachedCardMeta {
+  coverUrl: string | null;
+  status: PublicationStatus | null;
+}
+
+export async function getCachedCardMeta(
+  canonicalIds: string[],
+): Promise<Map<string, CachedCardMeta>> {
+  const meta = new Map<string, CachedCardMeta>();
   const db = getAdminDb();
-  if (!db || canonicalIds.length === 0) return covers;
+  if (!db || canonicalIds.length === 0) return meta;
 
   try {
     const refs = canonicalIds.map((id) => db.collection('seriesCache').doc(id));
     const snaps = await db.getAll(...refs);
     for (const snap of snaps) {
       if (!snap.exists) continue;
-      const coverUrl = snap.get('coverUrl');
-      if (typeof coverUrl === 'string' && coverUrl.trim()) {
-        covers.set(snap.id, coverUrl);
-      }
+      const rawCover = snap.get('coverUrl');
+      const rawStatus = snap.get('status');
+      meta.set(snap.id, {
+        coverUrl: typeof rawCover === 'string' && rawCover.trim() ? rawCover : null,
+        status: typeof rawStatus === 'string' ? (rawStatus as PublicationStatus) : null,
+      });
     }
   } catch {
-    // Non-blocking cover hydration
+    // Non-blocking metadata hydration
   }
 
-  return covers;
+  return meta;
 }
 
 export async function setCachedSeries(series: SeriesDetail): Promise<void> {
