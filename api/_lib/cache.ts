@@ -93,6 +93,28 @@ export async function getCachedSeries(
   }
 }
 
+export async function getCachedCovers(canonicalIds: string[]): Promise<Map<string, string>> {
+  const covers = new Map<string, string>();
+  const db = getAdminDb();
+  if (!db || canonicalIds.length === 0) return covers;
+
+  try {
+    const refs = canonicalIds.map((id) => db.collection('seriesCache').doc(id));
+    const snaps = await db.getAll(...refs);
+    for (const snap of snaps) {
+      if (!snap.exists) continue;
+      const coverUrl = snap.get('coverUrl');
+      if (typeof coverUrl === 'string' && coverUrl.trim()) {
+        covers.set(snap.id, coverUrl);
+      }
+    }
+  } catch {
+    // Non-blocking cover hydration
+  }
+
+  return covers;
+}
+
 export async function setCachedSeries(series: SeriesDetail): Promise<void> {
   const db = getAdminDb();
   if (!db) return;

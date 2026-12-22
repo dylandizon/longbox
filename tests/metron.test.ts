@@ -30,7 +30,22 @@ describe('Metron adapter', () => {
     expect(mapMetronStatus({ year_end: null, series_type: { name: 'Limited Series' } })).toBe(
       'ongoing',
     );
+    expect(mapMetronStatus({ status: 'Continuing', year_end: null })).toBe('ongoing');
+    expect(mapMetronStatus({ status: 'Complete', year_end: null })).toBe('completed');
     expect(mapMetronStatus({ year_end: null, series_type: null })).toBe('unknown');
+  });
+
+  it('normalizes Metron list response using series field when name is absent', () => {
+    const card = normalizeMetronCard({
+      id: 99,
+      series: 'Absolute Batman',
+      year_began: 2024,
+      status: 'Continuing',
+      publisher: { name: 'DC Comics' },
+    });
+
+    expect(card.title).toBe('Absolute Batman');
+    expect(card.status).toBe('ongoing');
   });
 
   it('normalizes series card and hydrates cover + alphanumeric issues on detail', () => {

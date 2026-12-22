@@ -14,7 +14,9 @@ export const METRON_USER_AGENT = 'Longbox/1.0 (+https://longbox.vercel.app)';
 
 export interface MetronSeriesResource {
   id: number;
-  name: string;
+  name?: string | null;
+  series?: string | null;
+  status?: string | null;
   year_began?: number | null;
   year_end?: number | null;
   series_type?: { name?: string } | string | null;
@@ -62,8 +64,16 @@ export function isMetronConfigured(env: NodeJS.ProcessEnv = process.env): boolea
 }
 
 export function mapMetronStatus(
-  series: Pick<MetronSeriesResource, 'year_end' | 'series_type'>,
+  series: Pick<MetronSeriesResource, 'status' | 'year_end' | 'series_type'>,
 ): PublicationStatus {
+  const rawStatus = series.status?.trim().toLowerCase();
+  if (rawStatus) {
+    if (rawStatus.includes('continu') || rawStatus.includes('ongoing')) return 'ongoing';
+    if (rawStatus.includes('complet')) return 'completed';
+    if (rawStatus.includes('hiatus')) return 'hiatus';
+    if (rawStatus.includes('cancel')) return 'cancelled';
+  }
+
   if (typeof series.year_end === 'number') {
     return 'completed';
   }
@@ -90,7 +100,7 @@ export function normalizeMetronCard(series: MetronSeriesResource): SeriesCard {
     canonicalId: `metron:${id}`,
     source: 'metron',
     sourceId: id,
-    title: series.name?.trim() || 'Untitled Series',
+    title: series.name?.trim() || series.series?.trim() || 'Untitled Series',
     mediaType: 'comic',
     origin: 'unknown',
     status: mapMetronStatus(series),

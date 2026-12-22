@@ -11,7 +11,7 @@ import type {
 } from '../src/types/series.js';
 import { mangaDexAdapter } from './_lib/adapters/mangadex.js';
 import { isMetronConfigured, metronAdapter } from './_lib/adapters/metron.js';
-import { getCachedSearch, hashSearchQuery, setCachedSearch } from './_lib/cache.js';
+import { getCachedCovers, getCachedSearch, hashSearchQuery, setCachedSearch } from './_lib/cache.js';
 import { RateLimitError } from './_lib/rateLimiter.js';
 import { interleaveResults } from './_lib/searchUtils.js';
 
@@ -123,6 +123,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
   });
 
   let results = interleaveResults(resultGroups);
+
+  const missingCoverIds = results
+    .filter((item) => !item.coverUrl)
+    .map((item) => item.canonicalId);
+  if (missingCoverIds.length > 0) {
+    const cachedCovers = await getCachedCovers(missingCoverIds);
+    if (cachedCovers.size > 0) {
+      results = results.map((item) =>
+        item.coverUrl
+          ? item
+          : { ...item, coverUrl: cachedCovers.get(item.canonicalId) ?? null },
+      );
+    }
+  }
 
   if (type) results = results.filter((item) => item.mediaType === type);
   if (origin) results = results.filter((item) => item.origin === origin);

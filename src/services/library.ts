@@ -57,6 +57,28 @@ function requireDb() {
   return db;
 }
 
+function withTimeout<T>(promise: Promise<T>, ms = 10_000): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(
+        new Error(
+          'Timed out connecting to Firestore. Check that Cloud Firestore is created and rules are published.',
+        ),
+      );
+    }, ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      },
+    );
+  });
+}
+
 export function subscribeUserLibrary(
   uid: string,
   onChange: (entries: LibraryEntry[]) => void,
@@ -102,29 +124,30 @@ export async function addToLibrary(
   }
 
   const ref = doc(firestore, 'users', uid, 'library', series.canonicalId);
-  const latestDate = series.latestReleaseDate
-    ? Timestamp.fromDate(new Date(series.latestReleaseDate))
-    : null;
+  const parsedLatest = series.latestReleaseDate ? Date.parse(series.latestReleaseDate) : NaN;
+  const latestDate = Number.isFinite(parsedLatest) ? Timestamp.fromMillis(parsedLatest) : null;
 
-  await setDoc(ref, {
-    canonicalId: series.canonicalId,
-    source: series.source,
-    libraryStatus,
-    progress,
-    progressLabel: null,
-    unit: series.unit,
-    title: series.title.slice(0, 300),
-    coverUrl: series.coverUrl,
-    mediaType: series.mediaType,
-    origin: series.origin,
-    publicationStatus: series.status,
-    latestReleaseNumber: series.latestReleaseNumber,
-    latestReleaseLabel: series.latestReleaseLabel,
-    latestReleaseDate: latestDate,
-    lastReadAt: progress > 0 ? serverTimestamp() : null,
-    addedAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  });
+  await withTimeout(
+    setDoc(ref, {
+      canonicalId: series.canonicalId,
+      source: series.source,
+      libraryStatus,
+      progress,
+      progressLabel: null,
+      unit: series.unit,
+      title: series.title.slice(0, 300),
+      coverUrl: series.coverUrl,
+      mediaType: series.mediaType,
+      origin: series.origin,
+      publicationStatus: series.status,
+      latestReleaseNumber: series.latestReleaseNumber,
+      latestReleaseLabel: series.latestReleaseLabel,
+      latestReleaseDate: latestDate,
+      lastReadAt: progress > 0 ? serverTimestamp() : null,
+      addedAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    }),
+  );
 
   const nowIso = new Date().toISOString();
   return {
@@ -155,10 +178,12 @@ export async function updateLibraryStatus(
 ): Promise<void> {
   const firestore = requireDb();
   const ref = doc(firestore, 'users', uid, 'library', canonicalId);
-  await updateDoc(ref, {
-    libraryStatus,
-    updatedAt: serverTimestamp(),
-  });
+  await withTimeout(
+    updateDoc(ref, {
+      libraryStatus,
+      updatedAt: serverTimestamp(),
+    }),
+  );
 }
 
 export async function updateLibraryProgress(
@@ -173,16 +198,18 @@ export async function updateLibraryProgress(
   }
 
   const ref = doc(firestore, 'users', uid, 'library', canonicalId);
-  await updateDoc(ref, {
-    progress,
-    progressLabel,
-    lastReadAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  });
+  await withTimeout(
+    updateDoc(ref, {
+      progress,
+      progressLabel,
+      lastReadAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    }),
+  );
 }
 
 export async function removeFromLibrary(uid: string, canonicalId: string): Promise<void> {
   const firestore = requireDb();
   const ref = doc(firestore, 'users', uid, 'library', canonicalId);
-  await deleteDoc(ref);
+  await withTimeout(deleteDoc(ref));
 }
