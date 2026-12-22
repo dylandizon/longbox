@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
-import { BookOpen, Library, LogIn, LogOut, Search } from 'lucide-react';
+import { BookOpen, Library, LogIn, LogOut, Search, WifiOff } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 
 interface LayoutProps {
@@ -15,6 +15,20 @@ function navLinkClass(isActive: boolean): string {
 
 export function Layout({ children }: LayoutProps) {
   const { user, signOut } = useAuth();
+  const [isOffline, setIsOffline] = useState(
+    typeof navigator !== 'undefined' ? !navigator.onLine : false,
+  );
+
+  useEffect(() => {
+    const handleOnline = () => setIsOffline(false);
+    const handleOffline = () => setIsOffline(true);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
@@ -55,12 +69,22 @@ export function Layout({ children }: LayoutProps) {
         </div>
       </header>
 
+      {isOffline && (
+        <div
+          role="status"
+          className="border-b border-amber-800/60 bg-amber-950/40 px-4 py-2 text-center text-xs text-amber-200 flex items-center justify-center gap-2"
+        >
+          <WifiOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>You&apos;re offline. Changes will sync when you reconnect.</span>
+        </div>
+      )}
+
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 pb-24 sm:pb-8">
         {children}
       </main>
 
       <footer className="hidden sm:block border-t border-slate-900 py-4 text-center text-xs text-slate-500">
-        Longbox · Comics &amp; Manga Tracker
+        Longbox · Metadata powered by MangaDex · Comics data powered by Metron
       </footer>
 
       <nav
