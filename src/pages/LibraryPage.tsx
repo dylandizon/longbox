@@ -178,7 +178,7 @@ export function LibraryPage() {
 
   function renderEditControls(entry: LibraryEntry) {
     return (
-      <div className="border-t border-zinc-800 pt-3 mt-3 flex flex-wrap items-center gap-2">
+      <div className="border-t border-slate-800 pt-3 mt-3 flex flex-wrap items-center gap-2">
         <form
           onSubmit={(e) => void handleSaveEdit(e, entry)}
           className="flex items-center gap-1.5"
@@ -190,14 +190,14 @@ export function LibraryPage() {
             aria-label="Exact progress"
             value={editProgress}
             onChange={(e) => setEditProgress(e.target.value)}
-            className="min-h-10 w-20 border border-zinc-700 bg-[#0a0c0b] px-2 text-sm text-zinc-100 focus:border-emerald-500 focus:outline-none"
+            className="min-h-10 w-20 rounded-lg border border-slate-700 bg-slate-950 px-2 text-sm text-slate-100 focus:border-indigo-500 focus:outline-none"
           />
           <button
             type="submit"
-            className="inline-flex min-h-10 items-center gap-1 border border-zinc-700 bg-[#0a0c0b] px-2.5 text-xs font-medium text-zinc-200 hover:border-emerald-500/60 hover:text-emerald-300"
+            className="inline-flex min-h-10 items-center gap-1 rounded-lg bg-slate-800 px-2.5 text-xs font-medium text-white hover:bg-slate-700"
           >
             <Check className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>[save]</span>
+            <span>Save</span>
           </button>
         </form>
 
@@ -205,7 +205,7 @@ export function LibraryPage() {
           aria-label="Change status"
           value={entry.libraryStatus}
           onChange={(e) => void handleStatusChange(entry, e.target.value as LibraryStatus)}
-          className="min-h-10 border border-zinc-700 bg-[#0a0c0b] px-2 text-xs text-zinc-200 focus:border-emerald-500 focus:outline-none"
+          className="min-h-10 rounded-lg border border-slate-700 bg-slate-950 px-2 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none"
         >
           {LIBRARY_STATUS_TABS.map((tab) => (
             <option key={tab.status} value={tab.status}>
@@ -218,7 +218,7 @@ export function LibraryPage() {
           type="button"
           onClick={() => void handleRemove(entry)}
           aria-label={`Remove ${entry.title}`}
-          className="ml-auto inline-flex min-h-10 min-w-10 items-center justify-center border border-zinc-700 bg-[#0a0c0b] px-2.5 text-zinc-400 hover:border-rose-500/60 hover:text-rose-400"
+          className="ml-auto inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-slate-700 text-slate-400 hover:border-rose-700 hover:text-rose-300"
         >
           <Trash2 className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -230,11 +230,9 @@ export function LibraryPage() {
     <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-zinc-100">
-            <span className="text-emerald-400">$</span> library
-          </h1>
-          <p className="text-xs text-zinc-500">
-            Track comics, manga, manhwa, and manhua in one place.
+          <h1 className="text-2xl font-bold tracking-tight">My Library</h1>
+          <p className="text-sm text-slate-400">
+            Track your comics, manga, manhwa, and manhua in one place.
           </p>
         </div>
 
@@ -242,7 +240,7 @@ export function LibraryPage() {
           <div
             role="group"
             aria-label="Library view mode"
-            className="inline-flex border border-zinc-800 bg-[#111413]"
+            className="inline-flex overflow-hidden rounded-lg border border-slate-800 bg-slate-900"
           >
             <button
               type="button"
@@ -251,12 +249,12 @@ export function LibraryPage() {
               aria-label="Card view"
               className={`inline-flex min-h-11 items-center gap-1.5 px-3 text-xs font-medium transition-colors ${
                 viewMode === 'cards'
-                  ? 'bg-emerald-500/15 text-emerald-300 border-r border-emerald-500/50'
-                  : 'text-zinc-400 hover:text-zinc-100 border-r border-zinc-800'
+                  ? 'bg-slate-800 text-white'
+                  : 'text-slate-400 hover:text-slate-200'
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>cards</span>
+              <span>Cards</span>
             </button>
             <button
               type="button"
@@ -265,21 +263,21 @@ export function LibraryPage() {
               aria-label="List view"
               className={`inline-flex min-h-11 items-center gap-1.5 px-3 text-xs font-medium transition-colors ${
                 viewMode === 'list'
-                  ? 'bg-emerald-500/15 text-emerald-300'
-                  : 'text-zinc-400 hover:text-zinc-100'
+                  ? 'bg-slate-800 text-white'
+                  : 'text-slate-400 hover:text-slate-200'
               }`}
             >
               <List className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>list</span>
+              <span>List</span>
             </button>
           </div>
 
           <Link
             to="/search"
-            className="inline-flex min-h-11 items-center gap-1.5 border border-emerald-500/70 bg-emerald-500/15 px-3.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 transition-colors"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-medium text-white hover:bg-indigo-500 transition-colors"
           >
-            <Search className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>[+ search]</span>
+            <Search className="h-4 w-4" aria-hidden="true" />
+            <span>Find Series</span>
           </Link>
         </div>
       </div>
@@ -294,15 +292,16 @@ export function LibraryPage() {
               role="tab"
               aria-selected={isActive}
               onClick={() => setActiveTab(tab.status)}
-              className={`min-h-11 shrink-0 border px-3 text-xs font-medium transition-colors ${
+              className={`min-h-11 shrink-0 rounded-lg px-3.5 text-sm font-medium transition-colors ${
                 isActive
-                  ? 'border-emerald-500 bg-emerald-500/15 text-emerald-300'
-                  : 'border-zinc-800 bg-[#111413] text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
+                  ? 'bg-slate-800 text-white'
+                  : 'bg-slate-900 text-slate-400 hover:text-slate-200'
               }`}
             >
-              {tab.label} <span className="text-zinc-500">({countsByStatus[tab.status]})</span>
+              {tab.label}{' '}
+              <span className="ml-1 text-xs text-slate-400">({countsByStatus[tab.status]})</span>
               {tab.status === 'reading' && newReleaseCount > 0 && (
-                <span className="ml-1.5 border border-amber-500/50 bg-amber-950/40 px-1 py-0.5 text-[10px] font-semibold text-amber-300">
+                <span className="ml-1.5 rounded bg-emerald-950/90 border border-emerald-700/60 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">
                   {newReleaseCount} new
                 </span>
               )}
@@ -314,62 +313,65 @@ export function LibraryPage() {
       {error && (
         <div
           role="alert"
-          className="border border-rose-500/60 bg-rose-950/30 px-3 py-2 text-xs text-rose-300"
+          className="rounded-lg border border-rose-800 bg-rose-950/50 px-3 py-2 text-sm text-rose-200"
         >
-          [ERR] {error}
+          {error}
         </div>
       )}
 
       {loading ? (
         <div className="space-y-3">
           {Array.from({ length: 4 }).map((_, idx) => (
-            <div key={idx} className="h-20 animate-pulse border border-zinc-800 bg-[#111413]" />
+            <div
+              key={idx}
+              className="h-24 animate-pulse rounded-xl border border-slate-800 bg-slate-900"
+            />
           ))}
         </div>
       ) : visibleEntries.length === 0 ? (
-        <div className="border border-dashed border-zinc-800 bg-[#111413]/50 p-8 text-center space-y-3">
-          <p className="text-xs text-zinc-400">
+        <div className="rounded-xl border border-dashed border-slate-800 bg-slate-900/40 p-8 text-center space-y-3">
+          <p className="text-sm text-slate-400">
             No series in{' '}
-            <span className="text-zinc-200">
-              [{LIBRARY_STATUS_TABS.find((t) => t.status === activeTab)?.label}]
+            <span className="text-slate-200">
+              {LIBRARY_STATUS_TABS.find((t) => t.status === activeTab)?.label}
             </span>
             .
           </p>
           <Link
             to="/search"
-            className="inline-flex min-h-11 items-center border border-zinc-700 px-4 text-xs text-zinc-200 hover:border-emerald-500/60 hover:text-emerald-300"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-700 px-4 text-sm text-slate-200 hover:bg-slate-800"
           >
-            [search for a series]
+            Search for a series
           </Link>
         </div>
       ) : viewMode === 'list' ? (
-        <div className="border border-zinc-800 bg-[#111413]">
-          <div className="hidden sm:grid sm:grid-cols-[1fr_auto_auto] gap-4 border-b border-zinc-800 px-3 py-2 text-[11px] uppercase tracking-wider text-zinc-500">
+        <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900/60">
+          <div className="hidden sm:grid sm:grid-cols-[1fr_auto_auto] gap-4 border-b border-slate-800 px-4 py-2 text-[11px] uppercase tracking-wider text-slate-500">
             <span>Series</span>
             <span className="w-28 text-right">Progress</span>
             <span className="w-24 text-right">Actions</span>
           </div>
-          <ul className="divide-y divide-zinc-800/80">
+          <ul className="divide-y divide-slate-800/80">
             {visibleEntries.map((entry) => {
               const isEditing = editingId === entry.canonicalId;
               const showNewBadge = hasNewRelease(entry);
 
               return (
-                <li key={entry.canonicalId} className="px-3 py-2.5">
+                <li key={entry.canonicalId} className="px-4 py-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 sm:flex-nowrap">
                     <div className="flex min-w-0 flex-1 items-center gap-2">
-                      <span className="shrink-0 text-[10px] uppercase text-cyan-300">
-                        [{entry.mediaType}]
+                      <span className="shrink-0 rounded bg-slate-800 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-slate-300">
+                        {entry.mediaType}
                       </span>
                       <Link
                         to={`/series/${encodeURIComponent(entry.canonicalId)}`}
-                        className="truncate text-sm font-medium text-zinc-100 hover:text-emerald-300"
+                        className="truncate text-sm font-medium text-slate-100 hover:text-indigo-300"
                       >
                         {entry.title}
                       </Link>
                       {showNewBadge && (
-                        <span className="shrink-0 border border-amber-500/50 bg-amber-950/40 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-300">
-                          NEW{' '}
+                        <span className="shrink-0 rounded bg-emerald-950/80 border border-emerald-700/60 px-1.5 py-0.5 text-[10px] font-medium uppercase text-emerald-300">
+                          New{' '}
                           {formatProgress(
                             entry.unit,
                             entry.latestReleaseNumber ?? 0,
@@ -380,12 +382,12 @@ export function LibraryPage() {
                     </div>
 
                     <div className="flex items-center gap-3 ml-auto">
-                      <div className="text-xs text-zinc-300 sm:w-28 sm:text-right">
-                        <span className="font-semibold text-zinc-100">
+                      <div className="text-xs text-slate-300 sm:w-28 sm:text-right">
+                        <span className="font-semibold text-white">
                           {formatProgress(entry.unit, entry.progress, entry.progressLabel)}
                         </span>
                         {entry.latestReleaseNumber !== null && (
-                          <span className="text-zinc-500">
+                          <span className="text-slate-500">
                             {' '}
                             / {entry.latestReleaseLabel ?? entry.latestReleaseNumber}
                           </span>
@@ -404,18 +406,18 @@ export function LibraryPage() {
                             }
                           }}
                           aria-label={`Edit ${entry.title}`}
-                          className="inline-flex min-h-11 min-w-11 items-center justify-center border border-zinc-700 bg-[#0a0c0b] text-zinc-400 hover:border-zinc-500 hover:text-zinc-100"
+                          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-slate-700 text-slate-300 hover:bg-slate-800"
                         >
-                          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                          <Pencil className="h-4 w-4" aria-hidden="true" />
                         </button>
 
                         <button
                           type="button"
                           onClick={() => void handleIncrement(entry)}
                           aria-label={`Increment ${entry.title} progress`}
-                          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 border border-emerald-500/70 bg-emerald-500/15 px-2.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 transition-colors"
+                          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 rounded-lg bg-indigo-600 px-3 text-sm font-semibold text-white hover:bg-indigo-500 transition-colors"
                         >
-                          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                          <Plus className="h-4 w-4" aria-hidden="true" />
                           <span>1</span>
                         </button>
                       </div>
@@ -435,11 +437,14 @@ export function LibraryPage() {
             const showNewBadge = hasNewRelease(entry);
 
             return (
-              <li key={entry.canonicalId} className="border border-zinc-800 bg-[#111413] p-3">
+              <li
+                key={entry.canonicalId}
+                className="rounded-xl border border-slate-800 bg-slate-900/60 p-3"
+              >
                 <div className="flex gap-3">
                   <Link
                     to={`/series/${encodeURIComponent(entry.canonicalId)}`}
-                    className="h-24 w-16 shrink-0 overflow-hidden border border-zinc-800 bg-[#0a0c0b] flex items-center justify-center"
+                    className="h-24 w-16 shrink-0 overflow-hidden rounded-lg border border-slate-800 bg-slate-900 flex items-center justify-center"
                   >
                     {entry.coverUrl ? (
                       <img
@@ -449,25 +454,25 @@ export function LibraryPage() {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <BookOpen className="h-5 w-5 text-zinc-700" aria-hidden="true" />
+                      <BookOpen className="h-6 w-6 text-slate-700" aria-hidden="true" />
                     )}
                   </Link>
 
                   <div className="flex flex-1 flex-col justify-between min-w-0">
-                    <div className="space-y-1.5">
+                    <div className="space-y-1">
                       <Link
                         to={`/series/${encodeURIComponent(entry.canonicalId)}`}
-                        className="line-clamp-1 text-sm font-semibold text-zinc-100 hover:text-emerald-300"
+                        className="line-clamp-1 font-semibold text-slate-100 hover:text-indigo-300"
                       >
                         {entry.title}
                       </Link>
-                      <div className="flex flex-wrap items-center gap-1.5 text-[10px] uppercase tracking-wide">
-                        <span className="border border-zinc-700 bg-[#0a0c0b] px-1.5 py-0.5 text-cyan-300">
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] uppercase tracking-wide">
+                        <span className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-300">
                           {entry.mediaType}
                         </span>
                         {showNewBadge && (
-                          <span className="border border-amber-500/50 bg-amber-950/40 px-1.5 py-0.5 font-semibold text-amber-300">
-                            NEW{' '}
+                          <span className="rounded bg-emerald-950/80 border border-emerald-700/60 px-1.5 py-0.5 font-medium text-emerald-300">
+                            New{' '}
                             {formatProgress(
                               entry.unit,
                               entry.latestReleaseNumber ?? 0,
@@ -479,12 +484,12 @@ export function LibraryPage() {
                     </div>
 
                     <div className="flex items-center justify-between gap-2 pt-2">
-                      <div className="text-xs text-zinc-400">
-                        <span className="font-semibold text-zinc-100">
+                      <div className="text-sm text-slate-300">
+                        <span className="font-medium text-white">
                           {formatProgress(entry.unit, entry.progress, entry.progressLabel)}
                         </span>
                         {entry.latestReleaseNumber !== null && (
-                          <span className="text-zinc-500">
+                          <span className="text-xs text-slate-500">
                             {' '}
                             / {entry.latestReleaseLabel ?? entry.latestReleaseNumber}
                           </span>
@@ -503,18 +508,18 @@ export function LibraryPage() {
                             }
                           }}
                           aria-label={`Edit ${entry.title}`}
-                          className="inline-flex min-h-11 min-w-11 items-center justify-center border border-zinc-700 bg-[#0a0c0b] text-zinc-400 hover:border-zinc-500 hover:text-zinc-100"
+                          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-slate-700 text-slate-300 hover:bg-slate-800"
                         >
-                          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                          <Pencil className="h-4 w-4" aria-hidden="true" />
                         </button>
 
                         <button
                           type="button"
                           onClick={() => void handleIncrement(entry)}
                           aria-label={`Increment ${entry.title} progress`}
-                          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 border border-emerald-500/70 bg-emerald-500/15 px-3 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 transition-colors"
+                          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 rounded-lg bg-indigo-600 px-3 text-sm font-semibold text-white hover:bg-indigo-500 transition-colors"
                         >
-                          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                          <Plus className="h-4 w-4" aria-hidden="true" />
                           <span>1</span>
                         </button>
                       </div>

@@ -173,8 +173,8 @@ export function SeriesDetailPage() {
   if (loading) {
     return (
       <section className="space-y-6">
-        <div className="h-6 w-32 animate-pulse border border-zinc-800 bg-[#111413]" />
-        <div className="h-64 animate-pulse border border-zinc-800 bg-[#111413]" />
+        <div className="h-6 w-32 animate-pulse rounded bg-slate-800" />
+        <div className="h-64 animate-pulse rounded-xl bg-slate-900" />
       </section>
     );
   }
@@ -184,16 +184,16 @@ export function SeriesDetailPage() {
       <section className="space-y-4">
         <Link
           to="/search"
-          className="inline-flex min-h-11 items-center gap-2 text-xs text-zinc-400 hover:text-emerald-300"
+          className="inline-flex min-h-11 items-center gap-2 text-sm text-slate-300 hover:text-white"
         >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>cd /search</span>
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <span>Back to Search</span>
         </Link>
         <div
           role="alert"
-          className="border border-rose-500/60 bg-rose-950/30 p-6 text-xs text-rose-300"
+          className="rounded-xl border border-rose-800 bg-rose-950/40 p-6 text-sm text-rose-200"
         >
-          [ERR] {error ?? 'Series not found.'}
+          {error ?? 'Series not found.'}
         </div>
       </section>
     );
@@ -203,76 +203,76 @@ export function SeriesDetailPage() {
     <section className="space-y-6">
       <Link
         to="/search"
-        className="inline-flex min-h-11 items-center gap-2 text-xs text-zinc-400 hover:text-emerald-300"
+        className="inline-flex min-h-11 items-center gap-2 text-sm text-slate-300 hover:text-white"
       >
-        <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-        <span>cd /search</span>
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        <span>Back to Search</span>
       </Link>
 
       {staleWarning && (
-        <div className="border border-amber-500/50 bg-amber-950/30 px-3 py-2 text-xs text-amber-300">
-          [WARN] {staleWarning}
+        <div className="rounded-lg border border-amber-800/60 bg-amber-950/30 px-3 py-2 text-sm text-amber-200">
+          {staleWarning}
         </div>
       )}
 
       <div className="flex flex-col gap-6 sm:flex-row">
-        <div className="w-40 shrink-0 self-center sm:self-start overflow-hidden border border-zinc-800 bg-[#111413] aspect-[2/3] flex items-center justify-center">
+        <div className="w-40 shrink-0 self-center sm:self-start overflow-hidden rounded-xl border border-slate-800 bg-slate-900 aspect-[2/3] flex items-center justify-center">
           {series.coverUrl ? (
             <img src={series.coverUrl} alt={series.title} className="h-full w-full object-cover" />
           ) : (
-            <BookOpen className="h-10 w-10 text-zinc-700" aria-hidden="true" />
+            <BookOpen className="h-10 w-10 text-slate-700" aria-hidden="true" />
           )}
         </div>
 
         <div className="flex-1 space-y-4">
           <div className="space-y-1.5">
-            <h1 className="text-xl font-bold tracking-tight text-zinc-100">{series.title}</h1>
+            <h1 className="text-2xl font-bold tracking-tight">{series.title}</h1>
             {series.altTitles.length > 0 && (
-              <p className="text-[11px] text-zinc-500">
-                aka: {series.altTitles.slice(0, 3).join(' · ')}
+              <p className="text-xs text-slate-400">
+                Also known as: {series.altTitles.slice(0, 3).join(' · ')}
               </p>
             )}
           </div>
 
-          <div className="flex flex-wrap gap-1.5 text-[11px] uppercase tracking-wide">
-            <span className="border border-zinc-700 bg-[#111413] px-2 py-0.5 text-cyan-300">
-              [{series.mediaType}]
+          <div className="flex flex-wrap gap-2 text-xs uppercase tracking-wide">
+            <span className="rounded-md bg-indigo-950/70 border border-indigo-800/60 px-2 py-1 text-indigo-200">
+              {series.mediaType}
             </span>
-            <span className="border border-zinc-800 bg-[#111413] px-2 py-0.5 text-zinc-200">
-              [{series.status}]
+            <span className="rounded-md bg-slate-800 px-2 py-1 text-slate-200">
+              {series.status}
             </span>
-            <span className="border border-zinc-800 bg-[#111413] px-2 py-0.5 text-zinc-400">
-              [origin: {series.origin}]
+            <span className="rounded-md bg-slate-800 px-2 py-1 text-slate-300">
+              Origin: {series.origin}
             </span>
             {series.startYear && (
-              <span className="border border-zinc-800 bg-[#111413] px-2 py-0.5 text-zinc-400">
-                [{series.startYear}]
+              <span className="rounded-md bg-slate-800 px-2 py-1 text-slate-300">
+                {series.startYear}
               </span>
             )}
           </div>
 
           {series.authors.length > 0 && (
-            <p className="text-xs text-zinc-300">
-              <span className="text-zinc-500">by:</span> {series.authors.join(', ')}
+            <p className="text-sm text-slate-300">
+              <span className="text-slate-500">By:</span> {series.authors.join(', ')}
             </p>
           )}
 
           {series.publisher && (
-            <p className="text-xs text-zinc-300">
-              <span className="text-zinc-500">publisher:</span> {series.publisher}
+            <p className="text-sm text-slate-300">
+              <span className="text-slate-500">Publisher:</span> {series.publisher}
             </p>
           )}
 
           {series.description && (
-            <p className="text-xs leading-relaxed text-zinc-300 whitespace-pre-line">
+            <p className="text-sm leading-relaxed text-slate-300 whitespace-pre-line">
               {series.description}
             </p>
           )}
 
-          <div className="border border-zinc-800 bg-[#111413] p-4 space-y-3">
+          <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 space-y-3">
             {libraryError && (
               <p role="alert" className="text-xs text-rose-300">
-                [ERR] {libraryError}
+                {libraryError}
               </p>
             )}
 
@@ -281,20 +281,20 @@ export function SeriesDetailPage() {
                 <Link
                   to="/login"
                   state={{ from: location.pathname }}
-                  className="inline-flex min-h-11 items-center border border-emerald-500/70 bg-emerald-500/15 px-4 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 transition-colors"
+                  className="inline-flex min-h-11 items-center rounded-lg bg-indigo-600 px-4 text-sm font-medium text-white hover:bg-indigo-500 transition-colors"
                 >
-                  [sign in to track]
+                  Sign in to track
                 </Link>
                 <a
                   href={series.sourceUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-11 items-center gap-1.5 border border-zinc-700 bg-[#0a0c0b] px-3.5 text-xs text-zinc-300 hover:border-zinc-500 transition-colors"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-700 px-3.5 text-sm text-slate-200 hover:bg-slate-800 transition-colors"
                 >
                   <span>
-                    {series.source === 'metron' ? '[view on metron]' : '[view on mangadex]'}
+                    {series.source === 'metron' ? 'View on Metron' : 'View on MangaDex'}
                   </span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
                 </a>
               </div>
             ) : !entry ? (
@@ -303,7 +303,7 @@ export function SeriesDetailPage() {
                   aria-label="Initial library status"
                   value={initialStatus}
                   onChange={(e) => setInitialStatus(e.target.value as LibraryStatus)}
-                  className="min-h-11 border border-zinc-700 bg-[#0a0c0b] px-3 text-xs text-zinc-200 focus:border-emerald-500 focus:outline-none"
+                  className="min-h-11 rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-slate-200 focus:border-indigo-500 focus:outline-none"
                 >
                   {LIBRARY_STATUS_TABS.map((tab) => (
                     <option key={tab.status} value={tab.status}>
@@ -315,19 +315,19 @@ export function SeriesDetailPage() {
                   type="button"
                   disabled={saving}
                   onClick={() => void handleAdd()}
-                  className="inline-flex min-h-11 items-center gap-1.5 border border-emerald-500/70 bg-emerald-500/15 px-4 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 disabled:opacity-50 transition-colors"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-indigo-600 px-4 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-50 transition-colors"
                 >
-                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{saving ? '> adding...' : '[add to library]'}</span>
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  <span>{saving ? 'Adding...' : 'Add to Library'}</span>
                 </button>
                 <a
                   href={series.sourceUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-11 items-center gap-1.5 border border-zinc-700 bg-[#0a0c0b] px-3.5 text-xs text-zinc-300 hover:border-zinc-500 transition-colors"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-700 px-3.5 text-sm text-slate-200 hover:bg-slate-800 transition-colors"
                 >
-                  <span>[{series.source === 'metron' ? 'metron' : 'mangadex'}]</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{series.source === 'metron' ? 'Metron' : 'MangaDex'}</span>
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
                 </a>
               </div>
             ) : (
@@ -337,7 +337,7 @@ export function SeriesDetailPage() {
                     aria-label="Library status"
                     value={entry.libraryStatus}
                     onChange={(e) => void handleStatusChange(e.target.value as LibraryStatus)}
-                    className="min-h-11 border border-zinc-700 bg-[#0a0c0b] px-3 text-xs text-zinc-200 focus:border-emerald-500 focus:outline-none"
+                    className="min-h-11 rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-slate-200 focus:border-indigo-500 focus:outline-none"
                   >
                     {LIBRARY_STATUS_TABS.map((tab) => (
                       <option key={tab.status} value={tab.status}>
@@ -346,16 +346,16 @@ export function SeriesDetailPage() {
                     ))}
                   </select>
 
-                  <span className="text-sm font-semibold text-zinc-100 px-2">
+                  <span className="text-sm font-medium text-slate-200 px-2">
                     {formatProgress(entry.unit, entry.progress, entry.progressLabel)}
                   </span>
 
                   <button
                     type="button"
                     onClick={() => void handleIncrement()}
-                    className="inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 border border-emerald-500/70 bg-emerald-500/15 px-3.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 transition-colors"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg bg-indigo-600 px-3.5 text-sm font-semibold text-white hover:bg-indigo-500 transition-colors"
                   >
-                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Plus className="h-4 w-4" aria-hidden="true" />
                     <span>1</span>
                   </button>
 
@@ -364,15 +364,15 @@ export function SeriesDetailPage() {
                     disabled={saving}
                     onClick={() => void handleRemove()}
                     aria-label="Remove from library"
-                    className="inline-flex min-h-11 min-w-11 items-center justify-center border border-zinc-700 bg-[#0a0c0b] px-3 text-xs text-zinc-400 hover:border-rose-500/60 hover:text-rose-400 transition-colors"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-slate-700 px-3 text-sm text-slate-300 hover:border-rose-700 hover:text-rose-300 transition-colors"
                   >
-                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
 
                 <form onSubmit={handleSetProgress} className="flex flex-wrap items-center gap-2">
-                  <label htmlFor="detail-progress" className="text-xs text-zinc-500">
-                    exact {entry.unit}:
+                  <label htmlFor="detail-progress" className="text-xs text-slate-400">
+                    Exact {entry.unit}:
                   </label>
                   <input
                     id="detail-progress"
@@ -381,23 +381,23 @@ export function SeriesDetailPage() {
                     min="0"
                     value={progressInput}
                     onChange={(e) => setProgressInput(e.target.value)}
-                    className="min-h-10 w-24 border border-zinc-700 bg-[#0a0c0b] px-2.5 text-xs text-zinc-100 focus:border-emerald-500 focus:outline-none"
+                    className="min-h-10 w-24 rounded-lg border border-slate-700 bg-slate-950 px-2.5 text-sm text-slate-100 focus:border-indigo-500 focus:outline-none"
                   />
                   <button
                     type="submit"
-                    className="inline-flex min-h-10 items-center gap-1 border border-zinc-700 bg-[#0a0c0b] px-3 text-xs font-medium text-zinc-200 hover:border-emerald-500/60 hover:text-emerald-300"
+                    className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-slate-700 px-3 text-xs font-medium text-slate-200 hover:bg-slate-800"
                   >
                     <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>[set]</span>
+                    <span>Set</span>
                   </button>
                   <a
                     href={series.sourceUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="ml-auto inline-flex min-h-10 items-center gap-1.5 text-xs text-zinc-500 hover:text-emerald-300"
+                    className="ml-auto inline-flex min-h-10 items-center gap-1.5 text-xs text-slate-400 hover:text-slate-200"
                   >
                     <span>
-                      {series.source === 'metron' ? '[metron]' : '[mangadex]'}
+                      {series.source === 'metron' ? 'View on Metron' : 'View on MangaDex'}
                     </span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
@@ -410,13 +410,12 @@ export function SeriesDetailPage() {
 
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-zinc-300">
-            <span className="text-emerald-400">&gt;</span>{' '}
-            {series.unit === 'issue' ? 'recent_issues' : 'recent_chapters'}
+          <h2 className="text-lg font-semibold">
+            {series.unit === 'issue' ? 'Recent Issues' : 'Recent Chapters'}
           </h2>
           {series.latestReleaseLabel && (
-            <span className="text-xs text-zinc-500">
-              latest:{' '}
+            <span className="text-xs text-slate-400">
+              Latest:{' '}
               {series.unit === 'issue'
                 ? `#${series.latestReleaseLabel}`
                 : `Ch. ${series.latestReleaseLabel}`}
@@ -425,18 +424,18 @@ export function SeriesDetailPage() {
         </div>
 
         {series.recentReleases.length === 0 ? (
-          <div className="border border-dashed border-zinc-800 p-6 text-center text-xs text-zinc-500">
-            {series.unit === 'issue' ? '> no recent issues found.' : '> no recent chapters found.'}
+          <div className="rounded-xl border border-dashed border-slate-800 p-6 text-center text-sm text-slate-400">
+            {series.unit === 'issue' ? 'No recent issues found.' : 'No recent chapters found.'}
           </div>
         ) : (
-          <ul className="divide-y divide-zinc-800/80 border border-zinc-800 bg-[#111413]">
+          <ul className="divide-y divide-slate-800 rounded-xl border border-slate-800 bg-slate-900/40">
             {series.recentReleases.map((rel) => (
               <li
                 key={rel.id}
-                className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs"
+                className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm"
               >
                 <div className="space-y-0.5">
-                  <div className="font-medium text-zinc-100">
+                  <div className="font-medium text-slate-100">
                     {series.unit === 'issue'
                       ? rel.label
                         ? `Issue #${rel.label}`
@@ -447,12 +446,12 @@ export function SeriesDetailPage() {
                     {rel.title ? ` — ${rel.title}` : ''}
                   </div>
                   {rel.scanlationGroups && rel.scanlationGroups.length > 0 && (
-                    <div className="text-[11px] text-zinc-500">
-                      group: {rel.scanlationGroups.map((g) => g.name).join(', ')}
+                    <div className="text-xs text-slate-400">
+                      Scanlation: {rel.scanlationGroups.map((g) => g.name).join(', ')}
                     </div>
                   )}
                 </div>
-                <div className="text-[11px] text-zinc-500">
+                <div className="text-xs text-slate-500">
                   {rel.publishedAt ? new Date(rel.publishedAt).toLocaleDateString() : ''}
                 </div>
               </li>
@@ -461,10 +460,10 @@ export function SeriesDetailPage() {
         )}
       </div>
 
-      <p className="text-center text-[11px] text-zinc-600">
+      <p className="text-center text-xs text-slate-500">
         {series.source === 'metron'
-          ? '// comics data powered by metron'
-          : '// metadata powered by mangadex'}
+          ? 'Comics data powered by Metron'
+          : 'Metadata powered by MangaDex'}
       </p>
     </section>
   );

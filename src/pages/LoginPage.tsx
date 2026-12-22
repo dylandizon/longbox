@@ -17,8 +17,8 @@ export function LoginPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[40vh] items-center justify-center text-sm text-emerald-400/80">
-        &gt; loading auth...
+      <div className="flex min-h-[40vh] items-center justify-center text-sm text-slate-400">
+        Loading...
       </div>
     );
   }
@@ -30,9 +30,11 @@ export function LoginPage() {
   if (!isConfigured) {
     return (
       <section className="mx-auto max-w-md pt-4">
-        <div className="border border-amber-500/50 bg-[#111413] p-6 space-y-3">
-          <h1 className="text-base font-bold text-amber-300">[WARN] Firebase Not Configured</h1>
-          <p className="text-xs leading-relaxed text-zinc-400">
+        <div className="rounded-xl border border-amber-800/60 bg-amber-950/30 p-6 space-y-3">
+          <h1 className="text-xl font-bold tracking-tight text-amber-200">
+            Firebase Not Configured
+          </h1>
+          <p className="text-sm text-slate-300">
             Copy <code className="text-amber-300">.env.example</code> to{' '}
             <code className="text-amber-300">.env.local</code> and add your{' '}
             <code className="text-amber-300">VITE_FIREBASE_*</code> keys from the Firebase Console
@@ -74,20 +76,20 @@ export function LoginPage() {
 
   return (
     <section className="mx-auto max-w-md pt-4">
-      <div className="border border-zinc-800 bg-[#111413] p-6 space-y-5">
-        <div className="space-y-1">
-          <h1 className="text-lg font-bold tracking-tight text-zinc-100">
-            <span className="text-emerald-400">$</span> auth --{mode === 'signin' ? 'login' : 'signup'}
+      <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 space-y-5">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">
+            {mode === 'signin' ? 'Sign In' : 'Create Account'}
           </h1>
-          <p className="text-xs text-zinc-500">Sync your reading list across devices.</p>
+          <p className="text-sm text-slate-400">Sync your reading list across devices.</p>
         </div>
 
         {error && (
           <div
             role="alert"
-            className="border border-rose-500/60 bg-rose-950/30 px-3 py-2 text-xs text-rose-300"
+            className="rounded-lg border border-rose-800 bg-rose-950/50 px-3 py-2 text-sm text-rose-200"
           >
-            [ERR] {error}
+            {error}
           </div>
         )}
 
@@ -95,21 +97,21 @@ export function LoginPage() {
           type="button"
           onClick={handleGoogleSignIn}
           disabled={submitting}
-          className="flex min-h-11 w-full items-center justify-center border border-zinc-700 bg-[#0a0c0b] px-4 text-sm font-medium text-zinc-200 hover:border-emerald-500/60 hover:text-emerald-300 disabled:opacity-50 transition-colors"
+          className="flex min-h-11 w-full items-center justify-center rounded-lg border border-slate-700 bg-slate-800 px-4 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-50 transition-colors"
         >
-          [continue with google]
+          Continue with Google
         </button>
 
         <div className="relative flex items-center py-1">
-          <div className="flex-grow border-t border-zinc-800" />
-          <span className="mx-3 shrink text-[11px] uppercase text-zinc-600">or</span>
-          <div className="flex-grow border-t border-zinc-800" />
+          <div className="flex-grow border-t border-slate-800" />
+          <span className="mx-3 shrink text-xs uppercase text-slate-500">or</span>
+          <div className="flex-grow border-t border-slate-800" />
         </div>
 
         <form onSubmit={handleEmailSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label htmlFor="email" className="block text-xs font-medium text-zinc-400">
-              email:
+            <label htmlFor="email" className="block text-sm font-medium text-slate-300">
+              Email
             </label>
             <input
               id="email"
@@ -118,14 +120,14 @@ export function LoginPage() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="min-h-11 w-full border border-zinc-700 bg-[#0a0c0b] px-3 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-emerald-500 focus:outline-none"
+              className="min-h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
               placeholder="you@example.com"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="password" className="block text-xs font-medium text-zinc-400">
-              password:
+            <label htmlFor="password" className="block text-sm font-medium text-slate-300">
+              Password
             </label>
             <input
               id="password"
@@ -135,35 +137,35 @@ export function LoginPage() {
               autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="min-h-11 w-full border border-zinc-700 bg-[#0a0c0b] px-3 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-emerald-500 focus:outline-none"
-              placeholder="at least 6 characters"
+              className="min-h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
+              placeholder="At least 6 characters"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="flex min-h-11 w-full items-center justify-center border border-emerald-500/70 bg-emerald-500/15 px-4 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/25 disabled:opacity-50 transition-colors"
+            className="flex min-h-11 w-full items-center justify-center rounded-lg bg-indigo-600 px-4 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-50 transition-colors"
           >
             {submitting
-              ? '> authenticating...'
+              ? 'Please wait...'
               : mode === 'signin'
-                ? '[sign in]'
-                : '[create account]'}
+                ? 'Sign In with Email'
+                : 'Create Account'}
           </button>
         </form>
 
-        <p className="text-center text-xs text-zinc-500">
-          {mode === 'signin' ? 'no account?' : 'already registered?'}{' '}
+        <p className="text-center text-sm text-slate-400">
+          {mode === 'signin' ? "Don't have an account?" : 'Already have an account?'}{' '}
           <button
             type="button"
             onClick={() => {
               setMode(mode === 'signin' ? 'signup' : 'signin');
               setError(null);
             }}
-            className="font-medium text-emerald-400 hover:text-emerald-300"
+            className="font-medium text-indigo-400 hover:text-indigo-300"
           >
-            [{mode === 'signin' ? 'create one' : 'sign in'}]
+            {mode === 'signin' ? 'Create one' : 'Sign in'}
           </button>
         </p>
       </div>
