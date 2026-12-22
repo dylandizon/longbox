@@ -257,6 +257,12 @@ export function SeriesDetailPage() {
             </p>
           )}
 
+          {series.publisher && (
+            <p className="text-sm text-slate-300">
+              <span className="text-slate-500">Publisher:</span> {series.publisher}
+            </p>
+          )}
+
           {series.description && (
             <p className="text-sm leading-relaxed text-slate-300 whitespace-pre-line">
               {series.description}
@@ -285,7 +291,9 @@ export function SeriesDetailPage() {
                   rel="noreferrer"
                   className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-700 px-3.5 text-sm text-slate-200 hover:bg-slate-800 transition-colors"
                 >
-                  <span>View on MangaDex</span>
+                  <span>
+                    {series.source === 'metron' ? 'View on Metron' : 'View on MangaDex'}
+                  </span>
                   <ExternalLink className="h-4 w-4" aria-hidden="true" />
                 </a>
               </div>
@@ -318,7 +326,7 @@ export function SeriesDetailPage() {
                   rel="noreferrer"
                   className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-700 px-3.5 text-sm text-slate-200 hover:bg-slate-800 transition-colors"
                 >
-                  <span>MangaDex</span>
+                  <span>{series.source === 'metron' ? 'Metron' : 'MangaDex'}</span>
                   <ExternalLink className="h-4 w-4" aria-hidden="true" />
                 </a>
               </div>
@@ -388,7 +396,9 @@ export function SeriesDetailPage() {
                     rel="noreferrer"
                     className="ml-auto inline-flex min-h-10 items-center gap-1.5 text-xs text-slate-400 hover:text-slate-200"
                   >
-                    <span>View on MangaDex</span>
+                    <span>
+                      {series.source === 'metron' ? 'View on Metron' : 'View on MangaDex'}
+                    </span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 </form>
@@ -400,15 +410,22 @@ export function SeriesDetailPage() {
 
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Recent Chapters</h2>
+          <h2 className="text-lg font-semibold">
+            {series.unit === 'issue' ? 'Recent Issues' : 'Recent Chapters'}
+          </h2>
           {series.latestReleaseLabel && (
-            <span className="text-xs text-slate-400">Latest: Ch. {series.latestReleaseLabel}</span>
+            <span className="text-xs text-slate-400">
+              Latest:{' '}
+              {series.unit === 'issue'
+                ? `#${series.latestReleaseLabel}`
+                : `Ch. ${series.latestReleaseLabel}`}
+            </span>
           )}
         </div>
 
         {series.recentReleases.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-800 p-6 text-center text-sm text-slate-400">
-            No recent chapters found.
+            {series.unit === 'issue' ? 'No recent issues found.' : 'No recent chapters found.'}
           </div>
         ) : (
           <ul className="divide-y divide-slate-800 rounded-xl border border-slate-800 bg-slate-900/40">
@@ -419,7 +436,13 @@ export function SeriesDetailPage() {
               >
                 <div className="space-y-0.5">
                   <div className="font-medium text-slate-100">
-                    {rel.label ? `Ch. ${rel.label}` : 'Oneshot'}
+                    {series.unit === 'issue'
+                      ? rel.label
+                        ? `Issue #${rel.label}`
+                        : 'Issue'
+                      : rel.label
+                        ? `Ch. ${rel.label}`
+                        : 'Oneshot'}
                     {rel.title ? ` — ${rel.title}` : ''}
                   </div>
                   {rel.scanlationGroups && rel.scanlationGroups.length > 0 && (
@@ -437,7 +460,11 @@ export function SeriesDetailPage() {
         )}
       </div>
 
-      <p className="text-center text-xs text-slate-500">Metadata powered by MangaDex</p>
+      <p className="text-center text-xs text-slate-500">
+        {series.source === 'metron'
+          ? 'Comics data powered by Metron'
+          : 'Metadata powered by MangaDex'}
+      </p>
     </section>
   );
 }

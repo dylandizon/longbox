@@ -139,7 +139,7 @@ export function SearchPage() {
           type="search"
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
-          placeholder="Search titles (e.g., Berserk, Solo Leveling)..."
+          placeholder="Search titles (e.g., Berserk, Batman, Solo Leveling)..."
           aria-label="Search series"
           className="min-h-12 w-full bg-transparent text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none"
         />
@@ -221,7 +221,7 @@ export function SearchPage() {
       ) : urlQ.trim().length < 2 ? (
         <div className="rounded-xl border border-dashed border-slate-800 bg-slate-900/40 p-8 text-center">
           <p className="text-sm text-slate-400">
-            Enter at least 2 characters to search MangaDex.
+            Enter at least 2 characters to search comics and manga.
           </p>
         </div>
       ) : results.length === 0 && !error ? (
@@ -249,15 +249,23 @@ export function SearchPage() {
                 )}
               </div>
               <div className="flex flex-1 flex-col justify-between gap-2 p-2.5">
-                <h2 className="line-clamp-2 text-sm font-medium text-slate-100 leading-snug">
-                  {item.title}
-                </h2>
+                <div className="space-y-1">
+                  <h2 className="line-clamp-2 text-sm font-medium text-slate-100 leading-snug">
+                    {item.title}
+                  </h2>
+                  {item.publisher && (
+                    <p className="line-clamp-1 text-[11px] text-slate-400">{item.publisher}</p>
+                  )}
+                </div>
                 <div className="flex flex-wrap items-center gap-1.5 text-[11px] uppercase tracking-wide text-slate-400">
                   <span className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-300">
                     {item.mediaType}
                   </span>
                   <span className="rounded bg-slate-800/80 px-1.5 py-0.5">{item.status}</span>
                   {item.startYear && <span>{item.startYear}</span>}
+                  <span className="ml-auto text-[10px] text-slate-500">
+                    {item.source === 'metron' ? 'Metron' : 'MangaDex'}
+                  </span>
                 </div>
               </div>
             </Link>
@@ -265,7 +273,9 @@ export function SearchPage() {
         </div>
       )}
 
-      <p className="pt-2 text-center text-xs text-slate-500">Metadata powered by MangaDex</p>
+      <p className="pt-2 text-center text-xs text-slate-500">
+        Metadata powered by MangaDex · Comics data powered by Metron
+      </p>
     </section>
   );
 }

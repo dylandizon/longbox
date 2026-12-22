@@ -5,12 +5,15 @@ import type {
   PublicationStatus,
   SearchQueryParams,
   SearchResponse,
+  SeriesCard,
   SourceAdapter,
   SourceError,
 } from '../src/types/series.js';
 import { mangaDexAdapter } from './_lib/adapters/mangadex.js';
+import { isMetronConfigured, metronAdapter } from './_lib/adapters/metron.js';
 import { getCachedSearch, hashSearchQuery, setCachedSearch } from './_lib/cache.js';
 import { RateLimitError } from './_lib/rateLimiter.js';
+import { interleaveResults } from './_lib/searchUtils.js';
 
 const VALID_TYPES = new Set<MediaType>(['manga', 'manhwa', 'manhua', 'comic', 'unknown']);
 const VALID_ORIGINS = new Set<OriginCountry>([
@@ -80,17 +83,24 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
   if (type !== 'comic' && origin !== 'us' && origin !== 'uk') {
     adapters.push(mangaDexAdapter);
   }
+  if (
+    isMetronConfigured() &&
+    (!type || type === 'comic') &&
+    (!origin || origin === 'us' || origin === 'uk' || origin === 'unknown')
+  ) {
+    adapters.push(metronAdapter);
+  }
 
   const settled = await Promise.allSettled(adapters.map((adapter) => adapter.search(params)));
 
-  let results: SearchResponse['results'] = [];
+  const resultGroups: SeriesCard[][] = [];
   const partialErrors: SourceError[] = [];
   let hasMore = false;
 
   settled.forEach((outcome, index) => {
     const adapter = adapters[index];
     if (outcome.status === 'fulfilled') {
-      results = results.concat(outcome.value.results);
+      resultGroups.push(outcome.value.results);
       if (outcome.value.hasMore) hasMore = true;
     } else {
       const err = outcome.reason;
@@ -110,6 +120,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       }
     }
   });
+
+  let results = interleaveResults(resultGroups);
 
   if (type) results = results.filter((item) => item.mediaType === type);
   if (origin) results = results.filter((item) => item.origin === origin);

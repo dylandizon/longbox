@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import type { SeriesDetailResponse } from '../../src/types/series.js';
 import { mangaDexAdapter } from '../_lib/adapters/mangadex.js';
+import { isMetronConfigured, metronAdapter } from '../_lib/adapters/metron.js';
 import { getCachedSeries, setCachedSeries } from '../_lib/cache.js';
 import { RateLimitError } from '../_lib/rateLimiter.js';
 
@@ -40,13 +41,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     return;
   }
 
-  if (source === 'metron') {
-    res.status(501).json({ error: 'Metron comic details will be enabled in M4.' });
+  if (source === 'metron' && !isMetronConfigured()) {
+    res.status(503).json({ error: 'Metron API credentials are not configured.' });
     return;
   }
 
+  const adapter = source === 'metron' ? metronAdapter : mangaDexAdapter;
+
   try {
-    const detail = await mangaDexAdapter.getSeriesDetail(sourceId);
+    const detail = await adapter.getSeriesDetail(sourceId);
     if (!detail) {
       res.status(404).json({ error: 'Series not found.' });
       return;
