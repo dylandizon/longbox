@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
-import { Library, LogIn, LogOut, Search, WifiOff } from 'lucide-react';
+import { BookOpen, Library, LogIn, LogOut, Search, WifiOff } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 
 interface LayoutProps {
@@ -40,8 +40,10 @@ export function Layout({ children }: LayoutProps) {
     <div className="min-h-screen flex flex-col bg-[#0a0c0b] text-zinc-100 font-mono">
       <header className="sticky top-0 z-20 border-b border-zinc-800 bg-[#0a0c0b]/95 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
-          <NavLink to="/" className="flex items-center gap-1.5 text-base font-bold tracking-tight">
-            <span className="text-emerald-400">&gt;</span>
+          <NavLink to="/" className="flex items-center gap-2 text-base font-bold tracking-tight">
+            <span className="inline-flex h-7 w-7 items-center justify-center border border-emerald-500/70 bg-emerald-500/15 text-emerald-400">
+              <BookOpen className="h-4 w-4" aria-hidden="true" />
+            </span>
             <span>longbox</span>
             <span className="text-emerald-500 animate-pulse" aria-hidden="true">
               _

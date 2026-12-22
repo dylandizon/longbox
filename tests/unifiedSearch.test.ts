@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isAniListEnabled } from '../api/_lib/adapters/anilist';
-import { interleaveResults } from '../api/_lib/searchUtils';
+import { interleaveResults, parseTitleAndYear } from '../api/_lib/searchUtils';
 import type { SeriesCard } from '../src/types/series';
 
 function makeCard(canonicalId: string, source: 'mangadex' | 'metron'): SeriesCard {
@@ -36,5 +36,12 @@ describe('unified search utilities', () => {
     expect(isAniListEnabled({})).toBe(false);
     expect(isAniListEnabled({ ENABLE_ANILIST: 'false' })).toBe(false);
     expect(isAniListEnabled({ ENABLE_ANILIST: 'true' })).toBe(true);
+  });
+
+  it('extracts trailing release year from title queries', () => {
+    expect(parseTitleAndYear('Iron Man (1998)')).toEqual({ title: 'Iron Man', year: 1998 });
+    expect(parseTitleAndYear('  Batman (2016) ')).toEqual({ title: 'Batman', year: 2016 });
+    expect(parseTitleAndYear('Berserk')).toEqual({ title: 'Berserk', year: null });
+    expect(parseTitleAndYear('2001')).toEqual({ title: '2001', year: null });
   });
 });

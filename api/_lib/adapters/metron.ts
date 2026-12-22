@@ -7,6 +7,7 @@ import type {
   SourceAdapter,
 } from '../../../src/types/series.js';
 import { fetchWithRetry } from '../rateLimiter.js';
+import { parseTitleAndYear } from '../searchUtils.js';
 import { parseReleaseNumber } from './mangadex.js';
 
 export const METRON_API_BASE = 'https://metron.cloud/api';
@@ -288,12 +289,20 @@ export const metronAdapter: SourceAdapter = {
 
   async search(params: SearchQueryParams) {
     const headers = buildMetronHeaders();
+    const { title, year } = parseTitleAndYear(params.q);
+
     const seriesUrl = new URL(`${METRON_API_BASE}/series/`);
-    seriesUrl.searchParams.set('name', params.q);
+    seriesUrl.searchParams.set('name', title);
+    if (year !== null) {
+      seriesUrl.searchParams.set('year_began', String(year));
+    }
     seriesUrl.searchParams.set('page', String(params.page));
 
     const issueUrl = new URL(`${METRON_API_BASE}/issue/`);
-    issueUrl.searchParams.set('series_name', params.q);
+    issueUrl.searchParams.set('series_name', title);
+    if (year !== null) {
+      issueUrl.searchParams.set('series_year_began', String(year));
+    }
     issueUrl.searchParams.set('number', '1');
 
     const [seriesRes, issueRes] = await Promise.all([

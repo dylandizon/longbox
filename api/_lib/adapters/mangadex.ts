@@ -10,6 +10,7 @@ import type {
   SourceAdapter,
 } from '../../../src/types/series.js';
 import { fetchWithRetry } from '../rateLimiter.js';
+import { parseTitleAndYear } from '../searchUtils.js';
 
 export const MANGADEX_API_BASE = 'https://api.mangadex.org';
 export const MANGADEX_USER_AGENT = 'Longbox/1.0 (+https://longbox.vercel.app)';
@@ -326,8 +327,12 @@ export const mangaDexAdapter: SourceAdapter = {
   name: 'mangadex',
 
   async search(params: SearchQueryParams) {
+    const { title, year } = parseTitleAndYear(params.q);
     const url = new URL(`${MANGADEX_API_BASE}/manga`);
-    url.searchParams.set('title', params.q);
+    url.searchParams.set('title', title);
+    if (year !== null) {
+      url.searchParams.set('year', String(year));
+    }
     url.searchParams.set('limit', String(params.limit));
     url.searchParams.set('offset', String((params.page - 1) * params.limit));
     url.searchParams.append('includes[]', 'cover_art');
