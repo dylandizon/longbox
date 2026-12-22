@@ -62,10 +62,21 @@ export function LibraryPage() {
     return counts;
   }, [entries]);
 
-  const visibleEntries = useMemo(
-    () => entries.filter((entry) => entry.libraryStatus === activeTab),
-    [entries, activeTab],
+  const newReleaseCount = useMemo(
+    () => entries.filter((entry) => hasNewRelease(entry)).length,
+    [entries],
   );
+
+  const visibleEntries = useMemo(() => {
+    const filtered = entries.filter((entry) => entry.libraryStatus === activeTab);
+    if (activeTab !== 'reading') return filtered;
+
+    return [...filtered].sort((a, b) => {
+      const aNew = hasNewRelease(a) ? 1 : 0;
+      const bNew = hasNewRelease(b) ? 1 : 0;
+      return bNew - aNew;
+    });
+  }, [entries, activeTab]);
 
   async function handleIncrement(entry: LibraryEntry) {
     if (!user) return;
@@ -179,6 +190,11 @@ export function LibraryPage() {
             >
               {tab.label}{' '}
               <span className="ml-1 text-xs text-slate-400">({countsByStatus[tab.status]})</span>
+              {tab.status === 'reading' && newReleaseCount > 0 && (
+                <span className="ml-1.5 rounded bg-emerald-950/90 border border-emerald-700/60 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">
+                  {newReleaseCount} new
+                </span>
+              )}
             </button>
           );
         })}
