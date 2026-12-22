@@ -104,6 +104,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       if (outcome.value.hasMore) hasMore = true;
     } else {
       const err = outcome.reason;
+      console.error(`[search] ${adapter.name} failed:`, err);
       if (err instanceof RateLimitError) {
         partialErrors.push({
           source: adapter.name,

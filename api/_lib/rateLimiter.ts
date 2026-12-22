@@ -118,35 +118,47 @@ export async function acquireRateLimit(source: SourceName): Promise<void> {
   }
 
   const ref = db.collection('rateLimits').doc(source);
-  await db.runTransaction(async (tx) => {
-    const snap = await tx.get(ref);
-    const data = snap.exists ? (snap.data() as Partial<MemoryRateState>) : undefined;
-    const current: MemoryRateState | undefined =
-      data && typeof data.windowStartMs === 'number' && typeof data.countInWindow === 'number'
-        ? {
-            windowStartMs: data.windowStartMs,
-            countInWindow: data.countInWindow,
-            dailyDate: typeof data.dailyDate === 'string' ? data.dailyDate : utcDateString(nowMs),
-            dailyCount: typeof data.dailyCount === 'number' ? data.dailyCount : 0,
-            blockedUntilMs: typeof data.blockedUntilMs === 'number' ? data.blockedUntilMs : null,
-          }
-        : undefined;
+  try {
+    await db.runTransaction(async (tx) => {
+      const snap = await tx.get(ref);
+      const data = snap.exists ? (snap.data() as Partial<MemoryRateState>) : undefined;
+      const current: MemoryRateState | undefined =
+        data && typeof data.windowStartMs === 'number' && typeof data.countInWindow === 'number'
+          ? {
+              windowStartMs: data.windowStartMs,
+              countInWindow: data.countInWindow,
+              dailyDate: typeof data.dailyDate === 'string' ? data.dailyDate : utcDateString(nowMs),
+              dailyCount: typeof data.dailyCount === 'number' ? data.dailyCount : 0,
+              blockedUntilMs: typeof data.blockedUntilMs === 'number' ? data.blockedUntilMs : null,
+            }
+          : undefined;
 
-    const outcome = evaluateRateWindow(current, config, nowMs);
+      const outcome = evaluateRateWindow(current, config, nowMs);
+      if (!outcome.allowed) {
+        throw new RateLimitError(source, outcome.retryAfterSec);
+      }
+
+      tx.set(
+        ref,
+        {
+          source,
+          ...outcome.next,
+          updatedAt: Timestamp.fromMillis(nowMs),
+        },
+        { merge: true },
+      );
+    });
+  } catch (err) {
+    if (err instanceof RateLimitError) {
+      throw err;
+    }
+    console.error('[rateLimiter] Firestore transaction failed, falling back to memory:', err);
+    const outcome = evaluateRateWindow(memoryFallback.get(source), config, nowMs);
     if (!outcome.allowed) {
       throw new RateLimitError(source, outcome.retryAfterSec);
     }
-
-    tx.set(
-      ref,
-      {
-        source,
-        ...outcome.next,
-        updatedAt: Timestamp.fromMillis(nowMs),
-      },
-      { merge: true },
-    );
-  });
+    memoryFallback.set(source, outcome.next);
+  }
 }
 
 /** Records an upstream 429 circuit-break window so all instances back off immediately. */
@@ -167,17 +179,29 @@ export async function recordRateLimited(source: SourceName, retryAfterSec: numbe
     return;
   }
 
-  await db
-    .collection('rateLimits')
-    .doc(source)
-    .set(
-      {
-        source,
-        blockedUntilMs,
-        updatedAt: Timestamp.fromMillis(nowMs),
-      },
-      { merge: true },
-    );
+  try {
+    await db
+      .collection('rateLimits')
+      .doc(source)
+      .set(
+        {
+          source,
+          blockedUntilMs,
+          updatedAt: Timestamp.fromMillis(nowMs),
+        },
+        { merge: true },
+      );
+  } catch (err) {
+    console.error('[rateLimiter] Failed to record rate limit in Firestore:', err);
+    const existing = memoryFallback.get(source);
+    memoryFallback.set(source, {
+      windowStartMs: existing?.windowStartMs ?? nowMs,
+      countInWindow: existing?.countInWindow ?? 0,
+      dailyDate: existing?.dailyDate ?? utcDateString(nowMs),
+      dailyCount: existing?.dailyCount ?? 0,
+      blockedUntilMs,
+    });
+  }
 }
 
 function sleep(ms: number): Promise<void> {

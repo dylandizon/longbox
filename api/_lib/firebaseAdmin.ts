@@ -23,7 +23,10 @@ export function getAdminDb(): Firestore | null {
   }
 
   try {
-    const privateKey = rawPrivateKey.replace(/\\n/g, '\n');
+    const privateKey = rawPrivateKey
+      .trim()
+      .replace(/^["']|["']$/g, '')
+      .replace(/\\n/g, '\n');
     const app =
       getApps().length > 0
         ? getApp()
@@ -31,7 +34,8 @@ export function getAdminDb(): Firestore | null {
             credential: cert({ projectId, clientEmail, privateKey }),
           });
     cachedDb = getFirestore(app);
-  } catch {
+  } catch (err) {
+    console.error('[firebaseAdmin] Failed to initialize:', err);
     cachedDb = null;
   }
 
