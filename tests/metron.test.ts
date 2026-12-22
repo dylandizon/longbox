@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  attachIssueCovers,
   getMetronAuthHeader,
   mapMetronStatus,
   normalizeMetronCard,
   normalizeMetronDetail,
+  pickFirstIssueCover,
 } from '../api/_lib/adapters/metron';
 
 describe('Metron adapter', () => {
@@ -92,5 +94,51 @@ describe('Metron adapter', () => {
     expect(detail.externalIds).toEqual({ cv_id: '999' });
     expect(detail.latestReleaseNumber).toBe(1.5);
     expect(detail.latestReleaseLabel).toBe('Annual 1.5');
+  });
+
+  it('hydrates search card covers from issue #1 lookup', () => {
+    const cards = [
+      normalizeMetronCard({ id: 10, series: 'Batman (2016)', year_began: 2016 }),
+      normalizeMetronCard({ id: 20, series: 'Absolute Batman', year_began: 2024 }),
+      normalizeMetronCard({
+        id: 30,
+        series: 'Existing Cover',
+        image: 'https://metron.cloud/existing.jpg',
+      }),
+    ];
+
+    const hydrated = attachIssueCovers(cards, [
+      {
+        id: 1,
+        number: '1',
+        image: 'https://metron.cloud/batman-2016-1.jpg',
+        series: { name: 'Batman', year_began: 2016 },
+      },
+      {
+        id: 2,
+        number: '1',
+        image: 'https://metron.cloud/abs-batman-1.jpg',
+        series: { id: 20, name: 'Absolute Batman', year_began: 2024 },
+      },
+      {
+        id: 3,
+        number: '1',
+        image: 'https://metron.cloud/should-not-overwrite.jpg',
+        series: { id: 30, name: 'Existing Cover' },
+      },
+    ]);
+
+    expect(hydrated[0]?.coverUrl).toBe('https://metron.cloud/batman-2016-1.jpg');
+    expect(hydrated[1]?.coverUrl).toBe('https://metron.cloud/abs-batman-1.jpg');
+    expect(hydrated[2]?.coverUrl).toBe('https://metron.cloud/existing.jpg');
+  });
+
+  it('picks Issue #1 cover over later issues on detail', () => {
+    const cover = pickFirstIssueCover([
+      { id: 50, number: '50', image: 'https://metron.cloud/50.jpg' },
+      { id: 1, number: '1', image: 'https://metron.cloud/1.jpg' },
+      { id: 2, number: '2', image: 'https://metron.cloud/2.jpg' },
+    ]);
+    expect(cover).toBe('https://metron.cloud/1.jpg');
   });
 });

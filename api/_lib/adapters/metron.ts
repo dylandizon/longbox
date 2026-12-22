@@ -37,6 +37,11 @@ export interface MetronIssueResource {
   cover_date?: string | null;
   store_date?: string | null;
   image?: string | null;
+  series?: {
+    id?: number;
+    name?: string | null;
+    year_began?: number | null;
+  } | null;
 }
 
 /** Builds the server-side Metron Authorization header from environment variables. */
@@ -126,6 +131,35 @@ function normalizeIssueTitle(issue: MetronIssueResource): string | null {
   return null;
 }
 
+/** Picks Issue #1 (or earliest positive issue) cover image from a Metron issue list. */
+export function pickFirstIssueCover(issues: MetronIssueResource[]): string | null {
+  let bestImage: string | null = null;
+  let bestScore = Number.MAX_SAFE_INTEGER;
+
+  for (const issue of issues) {
+    const image = issue.image?.trim();
+    if (!image) continue;
+
+    const raw = issue.number?.trim() ?? '';
+    let score = Number.MAX_SAFE_INTEGER - 1;
+    if (raw === '1') {
+      score = 0;
+    } else {
+      const num = parseReleaseNumber(raw);
+      if (num !== null && num > 0) {
+        score = num;
+      }
+    }
+
+    if (score < bestScore) {
+      bestScore = score;
+      bestImage = image;
+    }
+  }
+
+  return bestImage;
+}
+
 export function normalizeMetronDetail(
   series: MetronSeriesResource,
   issues: MetronIssueResource[],
@@ -154,11 +188,8 @@ export function normalizeMetronDetail(
   const recentReleases = sortedIssues.slice(0, 20);
   const latest = recentReleases[0] ?? null;
 
-  // Hydrate cover from series image, or latest/first issue image
-  const hydratedCover =
-    card.coverUrl ??
-    issues.find((i) => typeof i.image === 'string' && i.image.trim())?.image?.trim() ??
-    null;
+  // Hydrate cover from Issue #1 (or earliest issue), falling back to series image
+  const hydratedCover = pickFirstIssueCover(issues) ?? card.coverUrl;
 
   const externalIds: Record<string, string> = {};
   if (typeof series.cv_id === 'number') externalIds.cv_id = String(series.cv_id);
@@ -182,6 +213,64 @@ export function normalizeMetronDetail(
   };
 }
 
+function normalizeSeriesLookupName(raw: string): string {
+  return raw
+    .replace(/\s*\(\d{4}\)\s*$/, '')
+    .trim()
+    .toLowerCase();
+}
+
+/** Hydrates missing Metron search card covers from a single /api/issue/?number=1 lookup. */
+export function attachIssueCovers(
+  cards: SeriesCard[],
+  issues: MetronIssueResource[],
+): SeriesCard[] {
+  const bySeriesId = new Map<string, string>();
+  const byNameAndYear = new Map<string, string>();
+  const byName = new Map<string, string>();
+
+  for (const issue of issues) {
+    const image = issue.image?.trim();
+    if (!image) continue;
+
+    if (typeof issue.series?.id === 'number') {
+      const sid = String(issue.series.id);
+      if (!bySeriesId.has(sid)) bySeriesId.set(sid, image);
+    }
+
+    const name = issue.series?.name ? normalizeSeriesLookupName(issue.series.name) : '';
+    if (!name) continue;
+
+    const year =
+      typeof issue.series?.year_began === 'number'
+        ? String(issue.series.year_began)
+        : issue.cover_date?.slice(0, 4) ?? '';
+
+    if (year) {
+      const key = `${name}::${year}`;
+      if (!byNameAndYear.has(key)) byNameAndYear.set(key, image);
+    }
+    if (!byName.has(name)) {
+      byName.set(name, image);
+    }
+  }
+
+  return cards.map((card) => {
+    if (card.coverUrl) return card;
+
+    const fromId = bySeriesId.get(card.sourceId);
+    if (fromId) return { ...card, coverUrl: fromId };
+
+    const normTitle = normalizeSeriesLookupName(card.title);
+    const fromNameAndYear = card.startYear
+      ? byNameAndYear.get(`${normTitle}::${card.startYear}`)
+      : undefined;
+    const matched = fromNameAndYear ?? byName.get(normTitle) ?? null;
+
+    return matched ? { ...card, coverUrl: matched } : card;
+  });
+}
+
 function buildMetronHeaders(): Record<string, string> {
   const authHeader = getMetronAuthHeader();
   if (!authHeader) {
@@ -199,22 +288,40 @@ export const metronAdapter: SourceAdapter = {
 
   async search(params: SearchQueryParams) {
     const headers = buildMetronHeaders();
-    const url = new URL(`${METRON_API_BASE}/series/`);
-    url.searchParams.set('name', params.q);
-    url.searchParams.set('page', String(params.page));
+    const seriesUrl = new URL(`${METRON_API_BASE}/series/`);
+    seriesUrl.searchParams.set('name', params.q);
+    seriesUrl.searchParams.set('page', String(params.page));
 
-    const res = await fetchWithRetry('metron', url.toString(), { headers });
-    if (!res.ok) {
-      throw new Error(`Metron search failed with status ${res.status}`);
+    const issueUrl = new URL(`${METRON_API_BASE}/issue/`);
+    issueUrl.searchParams.set('series_name', params.q);
+    issueUrl.searchParams.set('number', '1');
+
+    const [seriesRes, issueRes] = await Promise.all([
+      fetchWithRetry('metron', seriesUrl.toString(), { headers }),
+      fetchWithRetry('metron', issueUrl.toString(), { headers }, { maxRetries: 0 }).catch(() => null),
+    ]);
+
+    if (!seriesRes.ok) {
+      throw new Error(`Metron search failed with status ${seriesRes.status}`);
     }
 
-    const json = (await res.json()) as {
+    const json = (await seriesRes.json()) as {
       results?: MetronSeriesResource[];
       next?: string | null;
     };
 
+    let coverIssues: MetronIssueResource[] = [];
+    if (issueRes?.ok) {
+      const issueJson = (await issueRes.json().catch(() => null)) as {
+        results?: MetronIssueResource[];
+      } | null;
+      if (Array.isArray(issueJson?.results)) {
+        coverIssues = issueJson.results;
+      }
+    }
+
     const items = Array.isArray(json.results) ? json.results : [];
-    const results = items.slice(0, params.limit).map(normalizeMetronCard);
+    const results = attachIssueCovers(items.slice(0, params.limit).map(normalizeMetronCard), coverIssues);
 
     return {
       results,

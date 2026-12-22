@@ -6,6 +6,7 @@ import {
   normalizeMangaDexDetail,
   normalizeMangaDexLinks,
   parseReleaseNumber,
+  pickFirstVolumeCovers,
 } from '../api/_lib/adapters/mangadex';
 
 describe('MangaDex normalizers', () => {
@@ -87,5 +88,30 @@ describe('MangaDex normalizers', () => {
     expect(detail.recentReleases[0]?.scanlationGroups).toEqual([
       { id: 'g1', name: 'Evil Genius' },
     ]);
+  });
+
+  it('picks Volume 1 cover over later volumes', () => {
+    const covers = pickFirstVolumeCovers([
+      {
+        id: 'c42',
+        type: 'cover_art',
+        attributes: { volume: '42', fileName: 'vol42.jpg' },
+        relationships: [{ id: 'm1', type: 'manga' }],
+      },
+      {
+        id: 'c1',
+        type: 'cover_art',
+        attributes: { volume: '1', fileName: 'vol1.jpg' },
+        relationships: [{ id: 'm1', type: 'manga' }],
+      },
+      {
+        id: 'c2',
+        type: 'cover_art',
+        attributes: { volume: '2', fileName: 'vol2.jpg' },
+        relationships: [{ id: 'm1', type: 'manga' }],
+      },
+    ]);
+
+    expect(covers.get('m1')).toBe('vol1.jpg');
   });
 });

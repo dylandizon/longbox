@@ -52,6 +52,16 @@ export interface MangaDexChapterResource {
   relationships?: MangaDexRelationship[];
 }
 
+export interface MangaDexCoverResource {
+  id: string;
+  type: 'cover_art';
+  attributes: {
+    volume?: string | null;
+    fileName?: string | null;
+  };
+  relationships?: MangaDexRelationship[];
+}
+
 function pickLocalizedText(map: Record<string, string> | undefined): string | null {
   if (!map || typeof map !== 'object') return null;
   if (typeof map.en === 'string' && map.en.trim()) return map.en.trim();
@@ -250,6 +260,68 @@ const mangadexHeaders = {
   Accept: 'application/json',
 };
 
+function coverVolumeScore(raw: string | null | undefined): number {
+  if (!raw) return Number.MAX_SAFE_INTEGER;
+  const trimmed = raw.trim();
+  if (trimmed === '1') return 0;
+  const num = Number(trimmed);
+  if (Number.isFinite(num) && num > 0) return num;
+  return Number.MAX_SAFE_INTEGER - 1;
+}
+
+/** Picks the Volume 1 (or earliest positive volume) cover fileName per mangaId. */
+export function pickFirstVolumeCovers(covers: MangaDexCoverResource[]): Map<string, string> {
+  const best = new Map<string, { fileName: string; score: number }>();
+
+  for (const cover of covers) {
+    const fileName = cover.attributes.fileName?.trim();
+    const mangaId = cover.relationships?.find((rel) => rel.type === 'manga')?.id;
+    if (!fileName || !mangaId) continue;
+
+    const score = coverVolumeScore(cover.attributes.volume);
+    const existing = best.get(mangaId);
+    if (!existing || score < existing.score) {
+      best.set(mangaId, { fileName, score });
+    }
+  }
+
+  const result = new Map<string, string>();
+  for (const [mangaId, entry] of best) {
+    result.set(mangaId, entry.fileName);
+  }
+  return result;
+}
+
+async function fetchFirstVolumeCovers(mangaIds: string[]): Promise<Map<string, string>> {
+  if (mangaIds.length === 0) return new Map();
+
+  try {
+    const coverUrl = new URL(`${MANGADEX_API_BASE}/cover`);
+    for (const id of mangaIds.slice(0, 25)) {
+      coverUrl.searchParams.append('manga[]', id);
+    }
+    coverUrl.searchParams.set('order[volume]', 'asc');
+    coverUrl.searchParams.set('limit', '100');
+
+    const res = await fetchWithRetry(
+      'mangadex',
+      coverUrl.toString(),
+      { headers: mangadexHeaders },
+      { maxRetries: 0 },
+    );
+    if (!res.ok) return new Map();
+
+    const json = (await res.json().catch(() => null)) as {
+      data?: MangaDexCoverResource[];
+    } | null;
+    if (!Array.isArray(json?.data)) return new Map();
+
+    return pickFirstVolumeCovers(json.data);
+  } catch {
+    return new Map();
+  }
+}
+
 export const mangaDexAdapter: SourceAdapter = {
   name: 'mangadex',
 
@@ -284,7 +356,17 @@ export const mangaDexAdapter: SourceAdapter = {
     };
 
     const items = Array.isArray(json.data) ? json.data : [];
-    const results = items.map(normalizeMangaDexCard);
+    const firstCovers = await fetchFirstVolumeCovers(items.map((m) => m.id));
+    const results = items.map((item) => {
+      const card = normalizeMangaDexCard(item);
+      const firstFile = firstCovers.get(item.id);
+      return firstFile
+        ? {
+            ...card,
+            coverUrl: `/api/cover/mangadex/${encodeURIComponent(item.id)}/${encodeURIComponent(firstFile)}?size=256`,
+          }
+        : card;
+    });
     const total = typeof json.total === 'number' ? json.total : results.length;
     const hasMore = (params.page * params.limit) < total;
 
@@ -318,10 +400,12 @@ export const mangaDexAdapter: SourceAdapter = {
     feedUrl.searchParams.append('includes[]', 'scanlation_group');
     feedUrl.searchParams.set('includeFuturePublishAt', '0');
 
+    const [feedRes, firstCovers] = await Promise.all([
+      fetchWithRetry('mangadex', feedUrl.toString(), { headers: mangadexHeaders }),
+      fetchFirstVolumeCovers([sourceId]),
+    ]);
+
     let chapters: MangaDexChapterResource[] = [];
-    const feedRes = await fetchWithRetry('mangadex', feedUrl.toString(), {
-      headers: mangadexHeaders,
-    });
     if (feedRes.ok) {
       const feedJson = (await feedRes.json()) as { data?: MangaDexChapterResource[] };
       chapters = Array.isArray(feedJson.data) ? feedJson.data : [];
@@ -343,6 +427,13 @@ export const mangaDexAdapter: SourceAdapter = {
       }
     }
 
-    return normalizeMangaDexDetail(mangaJson.data, chapters);
+    const detail = normalizeMangaDexDetail(mangaJson.data, chapters);
+    const firstFile = firstCovers.get(sourceId);
+    return firstFile
+      ? {
+          ...detail,
+          coverUrl: `/api/cover/mangadex/${encodeURIComponent(sourceId)}/${encodeURIComponent(firstFile)}?size=512`,
+        }
+      : detail;
   },
 };
