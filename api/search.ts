@@ -135,7 +135,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     hasMore,
   };
 
-  if (results.length > 0 || partialErrors.length === 0) {
+  if (partialErrors.length === 0) {
     await setCachedSearch(queryHash, payload);
   }
 
