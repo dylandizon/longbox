@@ -1,0 +1,52 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function isValidLibraryEntry(data) {
+      return data.canonicalId is string
+        && data.canonicalId.size() > 0
+        && data.canonicalId.size() <= 120
+        && data.libraryStatus in ['reading', 'plan_to_read', 'completed', 'on_hold', 'dropped']
+        && data.progress is number
+        && data.progress >= 0
+        && data.unit in ['chapter', 'issue']
+        && data.title is string
+        && data.title.size() > 0
+        && data.title.size() <= 300;
+    }
+
+    match /users/{uid} {
+      allow read, write: if isOwner(uid);
+
+      match /library/{canonicalId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidLibraryEntry(request.resource.data);
+      }
+    }
+
+    match /seriesCache/{canonicalId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /searchCache/{docId} {
+      allow read, write: if false;
+    }
+
+    match /rateLimits/{docId} {
+      allow read, write: if false;
+    }
+
+    match /cronState/{docId} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

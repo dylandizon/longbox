@@ -1,16 +1,11 @@
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
-import { BookOpen, Library, LogIn, Search } from 'lucide-react';
+import { BookOpen, Library, LogIn, LogOut, Search } from 'lucide-react';
+import { useAuth } from '../hooks/useAuth';
 
 interface LayoutProps {
   children: ReactNode;
 }
-
-const navItems = [
-  { to: '/', label: 'Library', icon: Library, end: true },
-  { to: '/search', label: 'Search', icon: Search, end: false },
-  { to: '/login', label: 'Sign In', icon: LogIn, end: false },
-];
 
 function navLinkClass(isActive: boolean): string {
   return isActive
@@ -19,6 +14,8 @@ function navLinkClass(isActive: boolean): string {
 }
 
 export function Layout({ children }: LayoutProps) {
+  const { user, signOut } = useAuth();
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
       <header className="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/90 backdrop-blur">
@@ -29,16 +26,31 @@ export function Layout({ children }: LayoutProps) {
           </NavLink>
 
           <nav aria-label="Primary navigation" className="hidden sm:flex items-center gap-6 text-sm">
-            {navItems.map(({ to, label, end }) => (
-              <NavLink
-                key={to}
-                to={to}
-                end={end}
-                className={({ isActive }) => navLinkClass(isActive)}
-              >
-                {label}
+            <NavLink to="/" end className={({ isActive }) => navLinkClass(isActive)}>
+              Library
+            </NavLink>
+            <NavLink to="/search" className={({ isActive }) => navLinkClass(isActive)}>
+              Search
+            </NavLink>
+            {user ? (
+              <div className="flex items-center gap-3 pl-2 border-l border-slate-800">
+                <span className="max-w-40 truncate text-xs text-slate-400">
+                  {user.displayName || user.email}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void signOut()}
+                  className="inline-flex items-center gap-1.5 text-slate-300 hover:text-white transition-colors"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            ) : (
+              <NavLink to="/login" className={({ isActive }) => navLinkClass(isActive)}>
+                Sign In
               </NavLink>
-            ))}
+            )}
           </nav>
         </div>
       </header>
@@ -55,19 +67,47 @@ export function Layout({ children }: LayoutProps) {
         aria-label="Mobile navigation"
         className="sm:hidden fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 border-t border-slate-800 bg-slate-950/95 backdrop-blur"
       >
-        {navItems.map(({ to, label, icon: Icon, end }) => (
+        <NavLink
+          to="/"
+          end
+          className={({ isActive }) =>
+            `flex min-h-12 flex-col items-center justify-center gap-1 py-2 text-xs ${navLinkClass(isActive)}`
+          }
+        >
+          <Library className="h-5 w-5" aria-hidden="true" />
+          <span>Library</span>
+        </NavLink>
+
+        <NavLink
+          to="/search"
+          className={({ isActive }) =>
+            `flex min-h-12 flex-col items-center justify-center gap-1 py-2 text-xs ${navLinkClass(isActive)}`
+          }
+        >
+          <Search className="h-5 w-5" aria-hidden="true" />
+          <span>Search</span>
+        </NavLink>
+
+        {user ? (
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            className="flex min-h-12 flex-col items-center justify-center gap-1 py-2 text-xs text-slate-300 hover:text-white transition-colors"
+          >
+            <LogOut className="h-5 w-5" aria-hidden="true" />
+            <span>Sign Out</span>
+          </button>
+        ) : (
           <NavLink
-            key={to}
-            to={to}
-            end={end}
+            to="/login"
             className={({ isActive }) =>
               `flex min-h-12 flex-col items-center justify-center gap-1 py-2 text-xs ${navLinkClass(isActive)}`
             }
           >
-            <Icon className="h-5 w-5" aria-hidden="true" />
-            <span>{label}</span>
+            <LogIn className="h-5 w-5" aria-hidden="true" />
+            <span>Sign In</span>
           </NavLink>
-        ))}
+        )}
       </nav>
     </div>
   );

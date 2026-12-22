@@ -1,5 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './contexts/AuthContext';
 import { Layout } from './components/Layout';
+import { ProtectedRoute } from './components/ProtectedRoute';
 import { LibraryPage } from './pages/LibraryPage';
 import { SearchPage } from './pages/SearchPage';
 import { SeriesDetailPage } from './pages/SeriesDetailPage';
@@ -7,15 +9,24 @@ import { LoginPage } from './pages/LoginPage';
 
 export function App() {
   return (
-    <Layout>
-      <Routes>
-        <Route path="/" element={<LibraryPage />} />
-        <Route path="/search" element={<SearchPage />} />
-        <Route path="/series/:id" element={<SeriesDetailPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </Layout>
+    <AuthProvider>
+      <Layout>
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <ProtectedRoute>
+                <LibraryPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/search" element={<SearchPage />} />
+          <Route path="/series/:id" element={<SeriesDetailPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Layout>
+    </AuthProvider>
   );
 }
 
