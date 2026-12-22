@@ -1,7 +1,12 @@
 @import "tailwindcss";
 
+@theme {
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
 @layer base {
   html {
     color-scheme: dark;
+    font-family: var(--font-mono);
   }
 }

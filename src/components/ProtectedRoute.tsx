@@ -8,8 +8,8 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-[40vh] items-center justify-center text-sm text-slate-400">
-        Checking session...
+      <div className="flex min-h-[40vh] items-center justify-center text-sm text-emerald-400/80">
+        &gt; checking session...
       </div>
     );
   }
