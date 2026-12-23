@@ -7,6 +7,7 @@ import {
   addToLibrary,
   getLibraryEntry,
   removeFromLibrary,
+  syncLibrarySeriesMeta,
   updateLibraryProgress,
   updateLibraryStatus,
 } from '../services/library';
@@ -90,6 +91,34 @@ export function SeriesDetailPage() {
       cancelled = true;
     };
   }, [user, canonicalId]);
+
+  useEffect(() => {
+    if (!user || !series || !entry) return;
+
+    const releaseChanged =
+      series.latestReleaseNumber !== entry.latestReleaseNumber ||
+      series.latestReleaseLabel !== entry.latestReleaseLabel;
+    const coverMissing = Boolean(series.coverUrl && !entry.coverUrl);
+
+    if (!releaseChanged && !coverMissing) return;
+
+    setEntry((curr) =>
+      curr
+        ? {
+            ...curr,
+            latestReleaseNumber: series.latestReleaseNumber,
+            latestReleaseLabel: series.latestReleaseLabel,
+            latestReleaseDate: series.latestReleaseDate,
+            publicationStatus: series.status,
+            coverUrl: series.coverUrl ?? curr.coverUrl,
+          }
+        : curr,
+    );
+
+    void syncLibrarySeriesMeta(user.uid, entry.canonicalId, series).catch(() => {
+      // Non-blocking metadata sync
+    });
+  }, [user, series, entry]);
 
   async function handleAdd() {
     if (!user || !series) return;

@@ -213,3 +213,24 @@ export async function removeFromLibrary(uid: string, canonicalId: string): Promi
   const ref = doc(firestore, 'users', uid, 'library', canonicalId);
   await withTimeout(deleteDoc(ref));
 }
+
+export async function syncLibrarySeriesMeta(
+  uid: string,
+  canonicalId: string,
+  series: SeriesDetail,
+): Promise<void> {
+  const firestore = requireDb();
+  const ref = doc(firestore, 'users', uid, 'library', canonicalId);
+  const parsedLatest = series.latestReleaseDate ? Date.parse(series.latestReleaseDate) : NaN;
+  const latestDate = Number.isFinite(parsedLatest) ? Timestamp.fromMillis(parsedLatest) : null;
+
+  await withTimeout(
+    updateDoc(ref, {
+      latestReleaseNumber: series.latestReleaseNumber,
+      latestReleaseLabel: series.latestReleaseLabel,
+      latestReleaseDate: latestDate,
+      publicationStatus: series.status,
+      ...(series.coverUrl ? { coverUrl: series.coverUrl } : {}),
+    }),
+  );
+}

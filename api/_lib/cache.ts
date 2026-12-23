@@ -11,6 +11,7 @@ import { getAdminDb } from './firebaseAdmin.js';
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 const SEARCH_CACHE_TTL_MS = 15 * 60 * 1000;
+export const SERIES_CACHE_VERSION = 2;
 
 /** Returns application-level cache TTL in milliseconds based on publication status. */
 export function getSeriesTtlMs(status: PublicationStatus): number {
@@ -87,7 +88,10 @@ export async function getCachedSeries(
         : [],
     };
 
-    return { series, isFresh: Date.now() < expiresAt };
+    return {
+      series,
+      isFresh: data.cacheVersion === SERIES_CACHE_VERSION && Date.now() < expiresAt,
+    };
   } catch {
     return null;
   }
@@ -136,6 +140,7 @@ export async function setCachedSeries(series: SeriesDetail): Promise<void> {
       .doc(series.canonicalId)
       .set({
         ...series,
+        cacheVersion: SERIES_CACHE_VERSION,
         latestReleaseDate: series.latestReleaseDate
           ? Timestamp.fromDate(new Date(series.latestReleaseDate))
           : null,
