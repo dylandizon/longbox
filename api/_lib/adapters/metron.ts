@@ -164,6 +164,7 @@ export function pickFirstIssueCover(issues: MetronIssueResource[]): string | nul
 export function normalizeMetronDetail(
   series: MetronSeriesResource,
   issues: MetronIssueResource[],
+  totalIssueCount?: number,
 ): SeriesDetail {
   const card = normalizeMetronCard(series);
 
@@ -196,7 +197,16 @@ export function normalizeMetronDetail(
   if (typeof series.cv_id === 'number') externalIds.cv_id = String(series.cv_id);
   if (typeof series.gcd_id === 'number') externalIds.gcd_id = String(series.gcd_id);
 
-  const fallbackCount = typeof series.issue_count === 'number' ? series.issue_count : null;
+  const fallbackCount =
+    typeof totalIssueCount === 'number'
+      ? totalIssueCount
+      : typeof series.issue_count === 'number'
+        ? series.issue_count
+        : null;
+
+  // If pagination truncated issues (e.g. page 1 capped at 100), prefer totalCount when higher
+  const useFallbackCount =
+    fallbackCount !== null && (latest?.number === null || fallbackCount > latest.number);
 
   return {
     ...card,
@@ -207,8 +217,10 @@ export function normalizeMetronDetail(
     authors: [],
     tags: [],
     externalIds,
-    latestReleaseNumber: latest?.number ?? fallbackCount,
-    latestReleaseLabel: latest?.label ?? (fallbackCount !== null ? String(fallbackCount) : null),
+    latestReleaseNumber: useFallbackCount ? fallbackCount : (latest?.number ?? null),
+    latestReleaseLabel: useFallbackCount
+      ? String(fallbackCount)
+      : (latest?.label ?? null),
     latestReleaseDate: latest?.publishedAt ?? null,
     recentReleases,
   };
@@ -356,16 +368,48 @@ export const metronAdapter: SourceAdapter = {
     const seriesJson = (await seriesRes.json()) as MetronSeriesResource;
 
     let issues: MetronIssueResource[] = [];
-    const issueRes = await fetchWithRetry(
-      'metron',
-      `${METRON_API_BASE}/series/${encodeURIComponent(sourceId)}/issue_list/`,
-      { headers },
-    );
+    let totalCount: number | undefined;
+    const issueListBase = `${METRON_API_BASE}/series/${encodeURIComponent(sourceId)}/issue_list/`;
+    const issueRes = await fetchWithRetry('metron', issueListBase, { headers });
     if (issueRes.ok) {
-      const issueJson = (await issueRes.json()) as { results?: MetronIssueResource[] };
+      const issueJson = (await issueRes.json()) as {
+        count?: number;
+        next?: string | null;
+        results?: MetronIssueResource[];
+      };
       issues = Array.isArray(issueJson.results) ? issueJson.results : [];
+      if (typeof issueJson.count === 'number') {
+        totalCount = issueJson.count;
+      }
+
+      // Metron paginates at 100 issues/page ascending; fetch the last page for >100-issue runs
+      if (issueJson.next && typeof issueJson.count === 'number' && issueJson.count > issues.length) {
+        const pageSize = issues.length || 100;
+        const lastPage = Math.ceil(issueJson.count / pageSize);
+        if (lastPage > 1) {
+          const lastRes = await fetchWithRetry(
+            'metron',
+            `${issueListBase}?page=${lastPage}`,
+            { headers },
+            { maxRetries: 0 },
+          ).catch(() => null);
+          if (lastRes?.ok) {
+            const lastJson = (await lastRes.json().catch(() => null)) as {
+              results?: MetronIssueResource[];
+            } | null;
+            if (Array.isArray(lastJson?.results)) {
+              const seen = new Set(issues.map((i) => i.id));
+              for (const extra of lastJson.results) {
+                if (!seen.has(extra.id)) {
+                  issues.push(extra);
+                }
+              }
+            }
+          }
+        }
+      }
     }
 
-    return normalizeMetronDetail(seriesJson, issues);
+    return normalizeMetronDetail(seriesJson, issues, totalCount);
   },
 };

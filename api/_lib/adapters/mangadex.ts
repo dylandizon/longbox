@@ -226,8 +226,25 @@ export function normalizeMangaDexDetail(
   }
 
   const recentReleases = chapters.map(normalizeChapter);
-  const latest = recentReleases[0] ?? null;
-  const fallbackNumber = parseReleaseNumber(manga.attributes.lastChapter);
+  let bestFeedRelease: ReleaseSummary | null = null;
+  for (const rel of recentReleases) {
+    if (rel.number !== null && (bestFeedRelease === null || rel.number > (bestFeedRelease.number ?? -1))) {
+      bestFeedRelease = rel;
+    }
+  }
+
+  const lastChapterNum = parseReleaseNumber(manga.attributes.lastChapter);
+  const preferLastChapter =
+    lastChapterNum !== null &&
+    (bestFeedRelease === null || lastChapterNum > (bestFeedRelease.number ?? -1));
+
+  const latestReleaseNumber = preferLastChapter
+    ? lastChapterNum
+    : (bestFeedRelease?.number ?? null);
+  const latestReleaseLabel = preferLastChapter
+    ? (manga.attributes.lastChapter?.trim() ?? String(lastChapterNum))
+    : (bestFeedRelease?.label ?? recentReleases[0]?.label ?? null);
+  const latestReleaseDate = bestFeedRelease?.publishedAt ?? recentReleases[0]?.publishedAt ?? null;
 
   return {
     ...card,
@@ -238,9 +255,9 @@ export function normalizeMangaDexDetail(
     authors: Array.from(authorsSet),
     tags: tags.slice(0, 10),
     externalIds: normalizeMangaDexLinks(manga.attributes.links),
-    latestReleaseNumber: latest?.number ?? fallbackNumber,
-    latestReleaseLabel: latest?.label ?? manga.attributes.lastChapter ?? null,
-    latestReleaseDate: latest?.publishedAt ?? null,
+    latestReleaseNumber,
+    latestReleaseLabel,
+    latestReleaseDate,
     recentReleases,
   };
 }

@@ -141,4 +141,27 @@ describe('Metron adapter', () => {
     ]);
     expect(cover).toBe('https://metron.cloud/1.jpg');
   });
+
+  it('uses last-page issues and totalIssueCount for >100 issue series while keeping Issue #1 cover', () => {
+    const detail = normalizeMetronDetail(
+      { id: 7, name: 'Invincible', year_began: 2003, issue_count: 144 },
+      [
+        { id: 1, number: '1', image: 'https://metron.cloud/inv-1.jpg' },
+        { id: 100, number: '100', image: 'https://metron.cloud/inv-100.jpg' },
+        { id: 144, number: '144', image: 'https://metron.cloud/inv-144.jpg' },
+      ],
+      144,
+    );
+
+    expect(detail.coverUrl).toBe('https://metron.cloud/inv-1.jpg');
+    expect(detail.latestReleaseNumber).toBe(144);
+    expect(detail.latestReleaseLabel).toBe('144');
+
+    const fallbackOnly = normalizeMetronDetail(
+      { id: 7, name: 'Invincible', year_began: 2003 },
+      [{ id: 100, number: '100' }],
+      144,
+    );
+    expect(fallbackOnly.latestReleaseNumber).toBe(144);
+  });
 });

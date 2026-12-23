@@ -114,4 +114,34 @@ describe('MangaDex normalizers', () => {
 
     expect(covers.get('m1')).toBe('vol1.jpg');
   });
+
+  it('prefers higher lastChapter or numeric feed chapter over unnumbered index-0 extras', () => {
+    const detail = normalizeMangaDexDetail(
+      {
+        id: '22222222-2222-4222-8222-222222222222',
+        type: 'manga',
+        attributes: {
+          title: { en: 'Long Manga' },
+          originalLanguage: 'ja',
+          status: 'completed',
+          lastChapter: '200',
+        },
+      },
+      [
+        {
+          id: 'extra',
+          type: 'chapter',
+          attributes: { chapter: null, title: 'Afterword' },
+        },
+        {
+          id: 'ch180',
+          type: 'chapter',
+          attributes: { chapter: '180', title: 'Chapter 180' },
+        },
+      ],
+    );
+
+    expect(detail.latestReleaseNumber).toBe(200);
+    expect(detail.latestReleaseLabel).toBe('200');
+  });
 });
